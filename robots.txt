@@ -1,0 +1,50 @@
+# robots.txt — متجر MDR (الجذر)
+# جميع محركات البحث مسموح لها
+
+User-agent: *
+Allow: /
+Disallow: /index-old.html
+
+# سماح صريح للمحركات الرئيسية
+User-agent: Googlebot
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: YandexBot
+Allow: /
+User-agent: Slurp
+Allow: /
+User-agent: Baiduspider
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: NaverBot
+Allow: /
+User-agent: SeznamBot
+Allow: /
+User-agent: PetalBot
+Allow: /
+User-agent: Sogou web spider
+Allow: /
+User-agent: YisouSpider
+Allow: /
+User-agent: 360Spider
+Allow: /
+User-agent: coccocbot
+Allow: /
+User-agent: Qwantify
+Allow: /
+User-agent: MojeekBot
+Allow: /
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/sitemap.xml
+Sitemap: https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr-store/sitemap.xml
+Host: qqaaqqaaqqaawwsswwsswwss-hub.github.io
