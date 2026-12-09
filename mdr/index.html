@@ -506,7 +506,7 @@
   <p class="lead">كل رقم هنا مقروء من تشغيل فعلي — لا تقديرات.</p>
 
   <div class="stats">
-    <div class="stat"><div class="stat-num" data-count="199">0</div><div class="stat-lbl">اختباراً ناجحاً</div></div>
+    <div class="stat"><div class="stat-num" data-count="223">0</div><div class="stat-lbl">اختباراً ناجحاً</div></div>
     <div class="stat"><div class="stat-num" data-count="5">0</div><div class="stat-lbl">لغات مدمجة</div></div>
     <div class="stat"><div class="stat-num" data-count="230" data-suffix="×">0</div><div class="stat-lbl">تسريع VM</div></div>
     <div class="stat"><div class="stat-num" data-count="39">0</div><div class="stat-lbl">اختبار اختراق</div></div>
@@ -650,7 +650,7 @@
       </div>
       <div class="rm-chips">
         <span class="chip">الإصدار الحالي</span>
-        <span class="chip g">199 اختباراً ✓</span>
+        <span class="chip g">223 اختباراً ✓</span>
       </div>
     </div>
 
@@ -683,6 +683,81 @@
       <div class="rm-title">بيئة تطوير متكاملة</div>
       <div class="rm-desc">LSP، Debugger بنقاط توقف، Package Manager، محرر رسمي.</div>
       <div class="rm-chips"><span class="chip w">لم يبدأ</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ اللعبة والتطبيق ═══ -->
+<section class="section reveal" id="apps">
+  <span class="section-tag">جرّبها الآن</span>
+  <h2>لعبة وتطبيق حقيقيان</h2>
+  <p class="lead">ليست أمثلة "مرحبا بالعالم" — لعبة كاملة وتطبيق قواعد بيانات، يشتغلان فعلاً.</p>
+
+  <div style="display:grid;gap:22px;margin-top:30px">
+
+    <!-- اللعبة -->
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;backdrop-filter:blur(10px)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <span style="font-size:30px">🎲</span>
+        <h3 style="margin:0;font-size:21px">لعبة تخمين الرقم</h3>
+        <span style="margin-inline-start:auto;font-size:11px;color:#22d3ee;border:1px solid rgba(34,211,238,.3);padding:3px 9px;border-radius:100px">game_guess.mdr</span>
+      </div>
+      <p style="color:#8aa7c9;font-size:14px;line-height:1.8;margin:0 0 14px">
+        ثلاثة لاعبين آليين يتنافسون: <b style="color:#4ade80">بحث ثنائي</b> ذكي،
+        <b style="color:#ffd166">عشوائي</b>، و<b style="color:#ef4444">خطّي</b> غبي.
+        اللعبة تحاكي الجولات وتطبع الحوار كاملاً — بلا <code>input()</code>.
+      </p>
+      <div style="background:#02060f;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;font-size:12.5px;color:#a8c4e0;line-height:1.9;direction:ltr;text-align:left;overflow-x:auto">
+        <div style="color:#4ade80">🎯 اخترت رقماً بين 1 و 100. خمّن!</div>
+        <div>─── الجولة 1 ───</div>
+        <div>🧠 بيناري يخمّن: 50 <span style="color:#ef4444">⬆️ الرقم أكبر</span></div>
+        <div>🎲 عشوائي يخمّن: 72 <span style="color:#ef4444">⬇️ الرقم أصغر</span></div>
+        <div>🐢 خطّي يخمّن: 1 <span style="color:#ef4444">⬆️ الرقم أكبر</span></div>
+        <div style="color:#22d3ee;margin-top:8px">📊 البحث الثنائي يحتاج 7 محاولات كحد أقصى</div>
+        <div style="color:#4ade80">✅ النظرية صحيحة: log2(100) ≈ 7</div>
+      </div>
+      <div style="margin-top:14px;font-size:13px;color:#6b89ad">
+        يوضّح: <b>while</b> · <b>if/else</b> · <b>random()</b> · <b>int()</b> · القوائم · الحساب
+      </div>
+    </div>
+
+    <!-- التطبيق -->
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;backdrop-filter:blur(10px)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <span style="font-size:30px">📋</span>
+        <h3 style="margin:0;font-size:21px">تطبيق "مهامي"</h3>
+        <span style="margin-inline-start:auto;font-size:11px;color:#a855f7;border:1px solid rgba(168,85,247,.3);padding:3px 9px;border-radius:100px">app_tasks.mdr</span>
+      </div>
+      <p style="color:#8aa7c9;font-size:14px;line-height:1.8;margin:0 0 14px">
+        نظام إدارة مهام كامل بقاعدة بيانات <b style="color:#22d3ee">SQLite مدمجة</b>.
+        إنشاء جدول، إضافة، استعلام، تحديث، حذف، إحصائيات — <b>بلا أي تثبيت</b>.
+      </p>
+      <div style="background:#02060f;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;font-size:12.5px;color:#a8c4e0;line-height:1.9;text-align:right;overflow-x:auto">
+        <div style="color:#4ade80">✅ فُتحت قاعدة البيانات — المقبض: 0</div>
+        <div>✅ الجدول جاهز: مهام(id, عنوان, منجز, أولوية)</div>
+        <div>✅ أُضيفت 6 مهام</div>
+        <div style="margin-top:8px">═══ كل المهام ═══</div>
+        <div>   <span style="color:#4ade80">✅</span> 1 — كتابة المحلل اللفظي (أولوية: 3)</div>
+        <div>   <span style="color:#4ade80">✅</span> 2 — كتابة المحلل النحوي (أولوية: 3)</div>
+        <div>   ⬜ 6 — Backend أصلي (أولوية: 3)</div>
+        <div style="margin-top:8px">═══ الإحصائيات ═══</div>
+        <div>  ✅ منجزة: 5 من 6</div>
+        <div style="color:#22d3ee">  📊 النسبة: 83 %</div>
+        <div style="color:#4ade80;margin-top:6px">✅ أُغلقت قاعدة البيانات</div>
+      </div>
+      <div style="margin-top:14px;font-size:13px;color:#6b89ad">
+        يوضّح: <b>db_open</b> · <b>db_exec</b> · <b>db_query</b> · <b>db_close</b> · SQL بمعاملات آمنة
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:26px;padding:18px;background:rgba(10,132,255,.08);border:1px solid rgba(10,132,255,.25);border-radius:12px">
+    <div style="font-size:14px;color:#a8c4e0;line-height:1.9">
+      <b style="color:#22d3ee">الاثنان اختُبرا على المحرّكين:</b>
+      المفسّر الشجري و bytecode VM — <b style="color:#4ade80">المخرجات متطابقة 100%</b>.
+      <br>
+      <span style="color:#6b89ad;font-size:13px">24 اختبار تكامل مخصص للاثنين (test_v5_apps.py).</span>
     </div>
   </div>
 </section>
