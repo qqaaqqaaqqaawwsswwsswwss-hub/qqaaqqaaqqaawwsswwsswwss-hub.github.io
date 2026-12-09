@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MDR Studio — محرر أكواد</title>
+<meta name="theme-color" content="#04080f">
+<title>MDR Studio 6.0 — محرر أكواد عربي</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
@@ -11,278 +12,313 @@
     --cyan:#22d3ee; --blue:#0a84ff; --purple:#a855f7;
     --green:#22c55e; --red:#ef4444; --gold:#ffd166;
     --text:#e8f4ff; --muted:#7b9ac0; --dim:#415a7a;
+    --kw:#ff79c6; --fn:#8be9fd; --str:#f1fa8c; --num:#bd93f9;
+    --com:#6272a4; --op:#ffb86c; --id:#f8f8f2;
+    --mono:ui-monospace,'SF Mono','Cascadia Code','Courier New',monospace;
   }
   html,body{height:100%;overflow:hidden}
-  body{
-    background:var(--bg); color:var(--text);
+  body{background:var(--bg);color:var(--text);
     font-family:'Tajawal','Segoe UI',system-ui,-apple-system,sans-serif;
-    display:flex; flex-direction:column;
-  }
+    display:flex;flex-direction:column;overscroll-behavior:none}
 
   /* ═══ الرأس ═══ */
-  .top{
-    display:flex; align-items:center; gap:10px;
-    padding:10px 14px; background:var(--panel);
-    border-bottom:1px solid var(--line); flex-shrink:0;
-  }
-  .logo{
-    font-weight:900; font-size:19px; letter-spacing:-.5px;
-    background:linear-gradient(135deg,#fff,var(--cyan));
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .ver{font-size:10px;color:var(--cyan);border:1px solid rgba(34,211,238,.3);padding:2px 7px;border-radius:100px}
+  .top{display:flex;align-items:center;gap:9px;padding:9px 13px;
+    background:linear-gradient(180deg,#0a1526,#071020);
+    border-bottom:1px solid var(--line);flex-shrink:0}
+  .logo{font-weight:900;font-size:19px;letter-spacing:-.7px;
+    background:linear-gradient(135deg,#fff,#22d3ee 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .ver{font-size:9.5px;color:var(--cyan);border:1px solid rgba(34,211,238,.32);
+    padding:2px 7px;border-radius:100px;font-weight:700}
   .spacer{flex:1}
-  .tabs{display:flex;gap:5px}
-  .tab{
-    padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600;
-    background:rgba(255,255,255,.05); color:var(--muted);
-    border:1px solid transparent; cursor:pointer; transition:.15s;
-  }
-  .tab.active{background:rgba(34,211,238,.14); color:var(--cyan); border-color:rgba(34,211,238,.35)}
-  .tab:active{transform:scale(.96)}
+  .tabs{display:flex;gap:4px}
+  .tab{padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;
+    background:rgba(255,255,255,.05);color:var(--muted);border:1px solid transparent;
+    cursor:pointer;transition:.15s;white-space:nowrap}
+  .tab.active{background:rgba(34,211,238,.15);color:var(--cyan);
+    border-color:rgba(34,211,238,.38)}
+  .tab:active{transform:scale(.95)}
+
+  /* ═══ شريط الملف ═══ */
+  .filebar{display:flex;align-items:center;gap:7px;padding:5px 12px;
+    background:#061020;border-bottom:1px solid var(--line);
+    font-size:11px;color:var(--muted);flex-shrink:0}
+  .filebar b{color:var(--cyan);font-weight:700}
+  .filebar .dot{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+  .filebar .dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+  .filebar .dot.warn{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+  .filebar .dot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
+  .filebar .info{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--dim)}
 
   /* ═══ المحرر ═══ */
-  .editor-wrap{flex:1; display:flex; flex-direction:column; overflow:hidden; position:relative}
-  .file-bar{
-    display:flex; align-items:center; gap:8px; padding:6px 12px;
-    background:#061020; border-bottom:1px solid var(--line); font-size:11.5px; color:var(--muted);
+  .editor{flex:1;display:flex;overflow:hidden;position:relative;
+    background:#02060c;direction:ltr}
+  .gutter{width:40px;flex:0 0 40px;background:#030710;color:#3d5a7d;
+    font-family:var(--mono);font-size:11.5px;line-height:1.72;
+    padding:10px 4px 10px 0;text-align:right;overflow:hidden;
+    user-select:none;border-right:1px solid var(--line);
+    white-space:pre;direction:ltr}
+  .gutter .errln{color:#ff6b6b;font-weight:700;background:rgba(239,68,68,.12)}
+  .gutter .warnln{color:#ffd166;background:rgba(255,209,102,.09)}
+  .code-wrap{flex:1;position:relative;overflow:hidden}
+  .layer{position:absolute;inset:0;padding:10px 12px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.72;
+    white-space:pre;direction:ltr;tab-size:2;
+    overflow:auto;letter-spacing:0}
+  #highlight{color:var(--id);pointer-events:none;z-index:1;
+    unicode-bidi:plaintext;
+    /* ألوان */
   }
-  .file-bar b{color:var(--cyan); font-weight:700}
-  .editor-box{flex:1; display:flex; overflow:hidden; position:relative; direction:ltr}
-  .lines{
-    width:38px; flex:0 0 38px; background:#030710; color:#3d5a7d;
-    font-family:ui-monospace,'Courier New',monospace; font-size:11.5px; line-height:1.746;
-    padding:10px 5px 10px 0; text-align:right; overflow:hidden;
-    user-select:none; border-right:1px solid var(--line); direction:ltr;
-    white-space:pre;
-  }
+  #highlight .k{color:var(--kw);font-weight:600}
+  #highlight .f{color:var(--fn)}
+  #highlight .s{color:var(--str)}
+  #highlight .n{color:var(--num)}
+  #highlight .c{color:var(--com);font-style:italic}
+  #highlight .o{color:var(--op)}
+  #highlight .b{color:#50fa7b}
+  #highlight .t{color:#ffb86c}
+  #highlight .err{background:rgba(239,68,68,.22);border-bottom:1px solid #ef4444}
   #code{
-    flex:1; background:transparent; color:#a8d5f0; border:none; outline:none; resize:none;
-    font-family:ui-monospace,'Courier New',monospace; font-size:13.5px; line-height:1.65;
-    padding:10px 12px; direction:ltr; text-align:left; tab-size:2;
-    caret-color:var(--cyan); overflow:auto; white-space:pre;
+    z-index:2;background:transparent;color:transparent;
+    border:none;outline:none;resize:none;caret-color:var(--cyan);
     unicode-bidi:plaintext;
   }
-  #code::selection{background:rgba(34,211,238,.3)}
+  #code::selection{background:rgba(34,211,238,.28)}
+  #code::placeholder{color:#3d5a7d}
 
-  /* ═══ شريط الأزرار ═══ */
-  .actions{
-    display:flex; gap:7px; padding:9px 12px; background:var(--panel);
-    border-top:1px solid var(--line); flex-shrink:0;
-  }
-  .btn{
-    flex:1; padding:11px 8px; border-radius:10px; border:none;
-    font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px;
-    transition:.13s; color:#fff;
-  }
-  .btn:active{transform:scale(.96)}
-  .run{background:linear-gradient(135deg,#16a34a,#22c55e); box-shadow:0 3px 14px rgba(34,197,94,.3)}
-  .stop{background:linear-gradient(135deg,#b91c1c,#ef4444); box-shadow:0 3px 14px rgba(239,68,68,.28)}
-  .clear{background:rgba(255,255,255,.07); color:var(--muted); flex:0 0 auto; padding:11px 15px}
-  .examples{background:linear-gradient(135deg,#6d28d9,#a855f7); box-shadow:0 3px 14px rgba(168,85,247,.28)}
+  /* ═══ التشخيص ═══ */
+  .diag{display:none;flex-direction:column;max-height:88px;overflow:auto;
+    background:#1a0e0e;border-top:1px solid rgba(239,68,68,.3);flex-shrink:0}
+  .diag.on{display:flex}
+  .diag-item{display:flex;gap:8px;padding:6px 12px;font-size:11.5px;
+    font-family:var(--mono);line-height:1.5;direction:rtl;text-align:right}
+  .diag-item.error{color:#ff8a8a;background:rgba(239,68,68,.08)}
+  .diag-item.warn{color:#ffd166;background:rgba(255,209,102,.06)}
+  .diag-item .ln{color:#7b9ac0;flex-shrink:0;font-weight:700}
+  .diag-item .msg{flex:1}
+  .diag-item .hint{color:#6272a4;font-size:10.5px;direction:rtl}
+
+  /* ═══ شريط أدوات المحرر ═══ */
+  .tools{display:flex;gap:5px;padding:5px 10px;background:#05101d;
+    border-top:1px solid var(--line);flex-shrink:0;overflow-x:auto}
+  .tool{padding:4px 9px;border-radius:6px;font-size:10.5px;font-weight:600;
+    background:rgba(255,255,255,.05);color:var(--muted);
+    border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:.12s}
+  .tool:hover{background:rgba(34,211,238,.12);color:var(--cyan)}
+  .tool:active{transform:scale(.95)}
+
+  /* ═══ الأزرار ═══ */
+  .actions{display:flex;gap:6px;padding:8px 10px;background:var(--panel);
+    border-top:1px solid var(--line);flex-shrink:0}
+  .btn{flex:1;padding:11px 6px;border-radius:10px;border:none;
+    font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    transition:.13s;color:#fff;white-space:nowrap}
+  .btn:active{transform:scale(.95)}
+  .run{background:linear-gradient(135deg,#16a34a,#22c55e);
+    box-shadow:0 3px 14px rgba(34,197,94,.3)}
+  .stop{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+  .ex{background:linear-gradient(135deg,#6d28d9,#a855f7);
+    box-shadow:0 3px 14px rgba(168,85,247,.26)}
+  .ic{flex:0 0 auto;padding:11px 12px;background:rgba(255,255,255,.07);
+    color:var(--muted)}
+
+  /* ═══ الإدخال التفاعلي ═══ */
+  .inpRow{display:none;gap:7px;padding:9px 11px;background:#07182b;
+    border-top:2px solid var(--cyan);align-items:center;flex-shrink:0}
+  .inpRow.on{display:flex}
+  .inpPrompt{flex-shrink:0;font-size:12px;color:var(--cyan);font-weight:700;
+    max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #inp{flex:1;min-width:0;padding:9px 12px;border-radius:8px;
+    background:#020a14;border:1px solid var(--line);color:var(--text);
+    font-family:var(--mono);font-size:14px;outline:none}
+  #inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+  .inpSend{flex-shrink:0;padding:9px 15px;border-radius:8px;border:none;
+    background:linear-gradient(135deg,#0891b2,#22d3ee);color:#02060c;
+    font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
 
   /* ═══ المخرجات ═══ */
-  .output{
-    height:0; overflow:hidden; transition:height .22s ease;
-    background:#02060c; border-top:2px solid var(--line);
-    display:flex; flex-direction:column;
-  }
-  .output.on{height:44%}
-  .out-head{
-    display:flex; align-items:center; gap:8px; padding:7px 12px;
-    background:#05101d; border-bottom:1px solid var(--line); font-size:11.5px; color:var(--muted);
-  }
-  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
-  .status-dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
-  .status-dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
-  .timing{margin-inline-start:auto;font-family:ui-monospace,monospace;font-size:10.5px}
-  #out{
-    flex:1; overflow:auto; padding:11px 13px;
-    font-family:ui-monospace,'Courier New',monospace; font-size:12.5px;
-    line-height:1.75; white-space:pre-wrap; word-break:break-word;
-    direction:rtl; text-align:right; color:#b8d4ec;
-  }
+  .output{height:0;overflow:hidden;transition:height .24s cubic-bezier(.4,0,.2,1);
+    background:#02060c;border-top:2px solid var(--line);
+    display:flex;flex-direction:column}
+  .output.on{height:40%}
+  .outHead{display:flex;align-items:center;gap:7px;padding:6px 11px;
+    background:#05101d;border-bottom:1px solid var(--line);
+    font-size:11px;color:var(--muted);flex-shrink:0}
+  .statusDot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+  .statusDot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .statusDot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .statusDot.run{background:var(--gold);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .timing{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--dim)}
+  #out{flex:1;overflow:auto;padding:10px 12px;
+    font-family:var(--mono);font-size:12.5px;line-height:1.7;
+    white-space:pre-wrap;word-break:break-word;
+    direction:rtl;text-align:right;color:#b8d4ec}
   #out .err{color:#ff8a8a}
-  #out .ok-line{color:var(--green)}
-  #out .meta{color:var(--dim);font-size:11px}
+  #out .meta{color:var(--dim);font-size:10.5px}
 
-  /* ═══ نافذة الأمثلة ═══ */
-  .modal{
-    position:fixed; inset:0; background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
-    display:none; align-items:flex-end; z-index:100;
-  }
+  /* ═══ الأوراق المنبثقة ═══ */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);
+    backdrop-filter:blur(6px);display:none;align-items:flex-end;z-index:100}
   .modal.on{display:flex}
-  .sheet{
-    width:100%; background:var(--panel); border-radius:20px 20px 0 0;
-    border-top:1px solid var(--line); max-height:72%; overflow:auto;
-    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
-    animation:slideUp .22s ease;
-  }
+  .sheet{width:100%;background:var(--panel);border-radius:20px 20px 0 0;
+    border-top:1px solid var(--line);max-height:78%;overflow:auto;
+    padding:18px 15px calc(18px + env(safe-area-inset-bottom));
+    animation:slideUp .23s cubic-bezier(.4,0,.2,1)}
   @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-  .sheet h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-  .ex{
-    display:flex; align-items:center; gap:11px; padding:12px 13px;
-    background:rgba(255,255,255,.04); border:1px solid var(--line);
-    border-radius:11px; margin-bottom:9px; cursor:pointer; transition:.13s;
-  }
-  .ex:active{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.4)}
-  .ex-ico{font-size:20px;width:30px;text-align:center}
-  .ex-info{flex:1;min-width:0}
-  .ex-name{font-size:13.5px;font-weight:700;margin-bottom:2px}
-  .ex-desc{font-size:11px;color:var(--muted);line-height:1.5}
-  .close-sheet{
-    width:100%; margin-top:8px; padding:12px; border-radius:11px; border:none;
-    background:rgba(255,255,255,.06); color:var(--muted); font-family:inherit;
-    font-size:13.5px; font-weight:700; cursor:pointer;
-  }
+  .sheet h3{font-size:16px;margin-bottom:13px;display:flex;align-items:center;gap:7px}
+  .sheet .close{width:100%;margin-top:9px;padding:12px;border-radius:10px;
+    border:none;background:rgba(255,255,255,.06);color:var(--muted);
+    font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .example{display:flex;align-items:center;gap:10px;padding:11px 12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);
+    border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.13s}
+  .example:active{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.4)}
+  .example .ico{font-size:19px;width:28px;text-align:center;flex-shrink:0}
+  .example .info{flex:1;min-width:0}
+  .example .name{font-size:13px;font-weight:700;margin-bottom:2px}
+  .example .desc{font-size:10.5px;color:var(--muted);line-height:1.5}
 
-  /* ═══ شاشة الترحيب ═══ */
-  .welcome{
-    position:fixed; inset:0; background:linear-gradient(160deg,#04080f,#071a30);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:16px; z-index:200; padding:30px; text-align:center; transition:opacity .35s;
-  }
+  /* ═══ نافذة الترحيب ═══ */
+  .welcome{position:fixed;inset:0;background:linear-gradient(160deg,#04080f,#071a30);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;z-index:200;padding:28px;text-align:center;transition:opacity .4s}
   .welcome.hide{opacity:0;pointer-events:none}
-  .w-logo{font-size:52px;font-weight:900;letter-spacing:-2px;
-    background:linear-gradient(135deg,#fff,var(--cyan) 60%,var(--purple));
+  .wLogo{font-size:54px;font-weight:900;letter-spacing:-2.5px;
+    background:linear-gradient(135deg,#fff,#22d3ee 55%,#a855f7);
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .w-sub{color:var(--muted);font-size:14px;line-height:1.8;max-width:290px}
-  .w-badge{
-    display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:100px;
-    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);
-    color:var(--cyan);font-size:11.5px;font-weight:700;
-  }
-  .w-start{
-    margin-top:10px;padding:14px 40px;border-radius:100px;border:none;
+  .wSub{color:var(--muted);font-size:13.5px;line-height:1.85;max-width:280px}
+  .wBadge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+    border-radius:100px;background:rgba(34,211,238,.1);
+    border:1px solid rgba(34,211,238,.3);color:var(--cyan);
+    font-size:11px;font-weight:700}
+  .wStart{margin-top:8px;padding:14px 38px;border-radius:100px;border:none;
     background:linear-gradient(135deg,var(--blue),var(--cyan));color:#02060c;
     font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;
-    box-shadow:0 6px 28px rgba(34,211,238,.35);
-  }
-  .w-start:active{transform:scale(.96)}
+    box-shadow:0 6px 28px rgba(34,211,238,.35)}
+  .wStart:active{transform:scale(.96)}
 
   /* ═══ شريط الحالة السفلي ═══ */
-  .hint{
-    padding:5px 12px calc(5px + env(safe-area-inset-bottom));
-    background:#030710; color:var(--dim); font-size:10px; text-align:center;
-    border-top:1px solid #0b1a2c;
-  }
+  .hint{padding:4px 10px calc(4px + env(safe-area-inset-bottom));
+    background:#030710;color:var(--dim);font-size:9.5px;text-align:center;
+    border-top:1px solid #0b1a2c;flex-shrink:0}
 
-  /* ═══ صف الإدخال التفاعلي ═══ */
-  .input-row{
-    display:none; gap:8px; padding:10px 12px; background:#07182b;
-    border-top:2px solid var(--cyan); align-items:center;
-    animation:slideUp .18s ease;
-  }
-  .input-row.on{display:flex}
-  .input-prompt{
-    flex-shrink:0; font-size:12.5px; color:var(--cyan); font-weight:700;
-    max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-  #inp{
-    flex:1; min-width:0; padding:10px 13px; border-radius:9px;
-    background:#020a14; border:1px solid var(--line); color:var(--text);
-    font-family:inherit; font-size:14px; outline:none;
-  }
-  #inp:focus{border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.12)}
-  .inp-send{
-    flex-shrink:0; padding:10px 16px; border-radius:9px; border:none;
-    background:linear-gradient(135deg,#0891b2,#22d3ee); color:#02060c;
-    font-family:inherit; font-size:13.5px; font-weight:900; cursor:pointer;
-  }
-  .inp-send:active{transform:scale(.95)}
+  /* ═══ توست ═══ */
+  .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0f2438;color:var(--text);padding:10px 18px;border-radius:100px;
+    font-size:12.5px;font-weight:600;border:1px solid var(--line);
+    box-shadow:0 8px 32px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+    transition:.22s;z-index:300;white-space:nowrap}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
 <!-- شاشة الترحيب -->
 <div class="welcome" id="welcome">
-  <div class="w-logo">MDR</div>
-  <div class="w-badge">v5.1 · محرر أكواد</div>
-  <div class="w-sub">
-    اكتب كوداً عربياً. شغّله فوراً.<br>
-    بلا تثبيت، بلا إعداد، بلا إنترنت.
+  <div class="wLogo">MDR</div>
+  <div class="wBadge">v6.0 · محرر احترافي</div>
+  <div class="wSub">
+    لغة برمجة عربية كاملة.<br>
+    اكتب. شغّل. تعلّم.
   </div>
-  <button class="w-start" onclick="document.getElementById('welcome').classList.add('hide')">
-    ابدأ البرمجة
-  </button>
+  <button class="wStart" onclick="start()">ابدأ الآن</button>
 </div>
 
 <!-- الرأس -->
 <div class="top">
   <span class="logo">MDR</span>
-  <span class="ver">v5.1</span>
+  <span class="ver">v6.0</span>
   <div class="spacer"></div>
-  <div class="tabs">
-    <div class="tab active" onclick="loadExample(0,this)">برنامج</div>
-    <div class="tab" onclick="loadExample(1,this)">لعبة</div>
-    <div class="tab" onclick="loadExample(2,this)">تطبيق</div>
-  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<!-- شريط الملف -->
+<div class="filebar">
+  <span class="dot" id="fileDot"></span>
+  <b id="fname">برنامج.mdr</b>
+  <span id="fstat"></span>
+  <span class="info" id="cursorInfo">1:1</span>
 </div>
 
 <!-- المحرر -->
-<div class="editor-wrap">
-  <div class="file-bar">
-    <span>📄</span><b id="fname">برنامج.mdr</b>
-    <span class="spacer"></span>
-    <span id="fstat">جاهز</span>
+<div class="editor">
+  <div class="gutter" id="gutter">1</div>
+  <div class="code-wrap">
+    <pre class="layer" id="highlight"><code id="hlInner"></code></pre>
+    <textarea class="layer" id="code" spellcheck="false" autocomplete="off"
+      autocorrect="off" autocapitalize="off" wrap="off"></textarea>
   </div>
-  <div class="editor-box">
-    <div class="lines" id="lines">1</div>
-    <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">print("مرحبا من MDR!")
-let س = 5
-let ص = 7
-print("المجموع:", س + ص)
+</div>
 
-fn مربع(ن) {
-  return ن * ن
-}
-print("مربع 9 =", مربع(9))</textarea>
-  </div>
+<!-- التشخيص -->
+<div class="diag" id="diag"></div>
+
+<!-- شريط الأدوات -->
+<div class="tools">
+  <div class="tool" onclick="fmtCode()">✨ تنسيق</div>
+  <div class="tool" onclick="checkCode()">🔍 فحص</div>
+  <div class="tool" onclick="toggleComment()">// تعليق</div>
+  <div class="tool" onclick="insertSnippet('let ')">+ let</div>
+  <div class="tool" onclick="insertSnippet('fn ')">+ fn</div>
+  <div class="tool" onclick="insertSnippet('while ')">+ while</div>
+  <div class="tool" onclick="copyCode()">📋 نسخ</div>
+  <div class="tool" onclick="downloadFile()">💾 تنزيل</div>
+</div>
+
+<!-- الإدخال -->
+<div class="inpRow" id="inpRow">
+  <span class="inpPrompt" id="inpPrompt">؟</span>
+  <input id="inp" type="text" autocomplete="off" autocorrect="off">
+  <button class="inpSend" onclick="sendInput()">إرسال ↵</button>
 </div>
 
 <!-- المخرجات -->
 <div class="output" id="output">
-  <div class="out-head">
-    <span class="status-dot" id="dot"></span>
+  <div class="outHead">
+    <span class="statusDot" id="dot"></span>
     <span id="statustxt">المخرجات</span>
     <span class="timing" id="timing"></span>
   </div>
   <div id="out"></div>
 </div>
 
-<!-- الإدخال التفاعلي -->
-<div class="input-row" id="inputRow">
-  <span class="input-prompt" id="inpPrompt">؟</span>
-  <input id="inp" type="text" inputmode="text" autocomplete="off" autocorrect="off">
-  <button class="inp-send" onclick="sendInput()">إرسال ↵</button>
-</div>
-
 <!-- الأزرار -->
 <div class="actions">
-  <button class="btn run" onclick="execute()">▶ تشغيل</button>
-  <button class="btn examples" onclick="openSheet()">📚 أمثلة</button>
-  <button class="btn clear" onclick="clearOut()">🗑</button>
+  <button class="btn run" id="runBtn" onclick="execute()">▶ تشغيل</button>
+  <button class="btn ex" onclick="openExamples()">📚 أمثلة</button>
+  <button class="btn ic" onclick="clearOut()" title="مسح المخرجات">🗑</button>
 </div>
 
-<div class="hint">MDR 5.1 · الكود العربي يُكتب ويُقرأ من اليمين</div>
+<div class="hint">
+  <span id="hintText">MDR 6.0 · محرك كامل · يعمل بلا إنترنت</span>
+</div>
 
 <!-- نافذة الأمثلة -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeSheet()">
   <div class="sheet">
     <h3>📚 أمثلة جاهزة</h3>
     <div id="exlist"></div>
-    <button class="close-sheet" onclick="closeSheet()">إغلاق</button>
+    <button class="close" onclick="closeSheet()">إغلاق</button>
   </div>
 </div>
 
-<script src="studio-engine.js"></script>
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
 <script>
-// ═══ الأمثلة ═══
+'use strict';
+
+/* ═══════════════════════════════════════════
+   الأمثلة
+   ═══════════════════════════════════════════ */
 const EXAMPLES = [
   {
-    name: 'برنامج.mdr', ico: '👋', desc: 'أساسيات: متغيرات، دوال، طباعة',
-    code: `print("مرحبا من MDR!")
+    name: 'برنامج.mdr', ico: '👋', desc: 'الأساسيات — متغيرات، دوال، طباعة',
+    code: `// ═══ مرحباً بك في MDR 6.0 ═══
+print("مرحبا من MDR!")
+
 let س = 5
 let ص = 7
 print("المجموع:", س + ص)
@@ -290,105 +326,386 @@ print("المجموع:", س + ص)
 fn مربع(ن) {
   return ن * ن
 }
-print("مربع 9 =", مربع(9))`
+print("مربع 9 =", مربع(9))
+
+// دعم الأرقام العربية
+print("٥ × ٣ =", ٥ * ٣)`
   },
   {
-    name: 'لعبة.mdr', ico: '🎮', desc: 'العب أنت! خمّن الرقم — تفاعل مباشر',
-    code: `// ═══ 🎮 العب معي — تخمين الرقم ═══
-print("═══════════════════════════")
-print("   🎮 لعبة تخمين الرقم")
-print("═══════════════════════════")
-print("")
+    name: 'لعبة.mdr', ico: '🎮', desc: 'العب! خمّن الرقم — تفاعل مباشر',
+    code: `// ═══ 🎮 لعبة تخمين الرقم ═══
+print("════════════════════════")
+print("   🎮 خمّن الرقم")
+print("════════════════════════")
 print("فكّرت برقم بين 1 و 100.")
-print("لديك 7 محاولات. اكتب تخمينك واضغط إرسال.")
+print("لك 7 محاولات.")
 print("")
 
 let السري = random(1, 100)
 let المحاولات = 0
-let الحد_الأعلى = 7
-let انتهت = 0
+let الحد = 7
+let فزت = false
 
-while المحاولات < الحد_الأعلى {
-  if انتهت == 0 {
-    المحاولات = المحاولات + 1
-    print("── المحاولة", المحاولات, "من", الحد_الأعلى, "──")
-    let تخمين = int(input("تخمينك: "))
+while المحاولات < الحد {
+  المحاولات += 1
+  print("── المحاولة", المحاولات, "من", الحد, "──")
+  let تخمين = int(input("تخمينك: "))
 
-    if تخمين == السري {
-      print("")
-      print("🎉 مبروك! أصبت الرقم", السري)
-      print("   بالضبط في", المحاولات, "محاولات!")
-      انتهت = 1
-      المحاولات = الحد_الأعلى
+  if تخمين == السري {
+    print("")
+    print("🎉 مبروك! أصبت الرقم", السري)
+    print("   في", المحاولات, "محاولات!")
+    فزت = true
+    المحاولات = الحد
+  } else {
+    if تخمين < السري {
+      print("⬆️  الرقم أكبر من", تخمين)
     } else {
-      if تخمين < السري {
-        print("⬆️  الرقم أكبر من", تخمين)
-      } else {
-        print("⬇️  الرقم أصغر من", تخمين)
-      }
-      print("")
+      print("⬇️  الرقم أصغر من", تخمين)
     }
+    print("")
   }
 }
 
-if انتهت == 0 {
-  print("")
-  print("😔 انتهت المحاولات!")
-  print("الرقم كان:", السري)
+if not فزت {
+  print("😔 انتهت المحاولات — الرقم كان", السري)
 }
-
 print("")
 print("شكراً للعب! 🎯")`
   },
   {
-    name: 'تطبيق.mdr', ico: '📋', desc: 'نظام مهام بقاعدة بيانات مصغّرة',
-    code: `// ═══ تطبيق مهامي — قاعدة بيانات مصغّرة ═══
-print("📋 تطبيق مهامي")
+    name: 'تطبيق.mdr', ico: '📋', desc: 'قاعدة بيانات كاملة — SQL حقيقي',
+    code: `// ═══ 📋 تطبيق مهامي ═══
+print("════════════════════════")
+print("   📋 مهامي")
+print("════════════════════════")
+print("")
 
 let قاعدة = db_open(":memory:")
-db_exec(قاعدة, "CREATE TABLE مهام (id INTEGER PRIMARY KEY, عنوان TEXT, منجز INTEGER, أولوية INTEGER)")
+db_exec(قاعدة, "CREATE TABLE مهام (id INTEGER PRIMARY KEY, عنوان TEXT, منجز INTEGER)")
 
-db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز, أولوية) VALUES (?, ?, ?)", ["كتابة المحلل", 1, 3])
-db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز, أولوية) VALUES (?, ?, ?)", ["فحص الآثار", 1, 2])
-db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز, أولوية) VALUES (?, ?, ?)", ["Backend أصلي", 0, 3])
-
-print("✅ أُضيفت 3 مهام")
+print("📝 إضافة مهام...")
+db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز) VALUES (?, ?)", ["كتابة الكود", 1])
+db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز) VALUES (?, ?)", ["اختبار المحرك", 1])
+db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز) VALUES (?, ?)", ["نشر APK", 0])
+db_exec(قاعدة, "INSERT INTO مهام (عنوان, منجز) VALUES (?, ?)", ["الموقع", 0])
+print("✅ تمت الإضافة")
 print("")
 
-let الكل = db_query(قاعدة, "SELECT id, عنوان, منجز, أولوية FROM مهام ORDER BY id")
-let ع = 0
-while ع < len(الكل) {
-  let م = الكل[ع]
+print("═══ كل المهام ═══")
+let الكل = db_query(قاعدة, "SELECT id, عنوان, منجز FROM مهام ORDER BY id")
+for م in الكل {
   let علامة = "⬜"
-  if م["منجز"] == 1 { علامة = "✅" }
-  print(" ", علامة, م["id"], "—", م["عنوان"])
-  ع = ع + 1
+  if م["منجز"] == 1 {
+    علامة = "✅"
+  }
+  print("  ", علامة, م["id"], "—", م["عنوان"])
 }
-
 print("")
+
+print("═══ الإحصائيات ═══")
 let منجزة = db_query(قاعدة, "SELECT COUNT(*) AS ن FROM مهام WHERE منجز = 1")
-let كل = db_query(قاعدة, "SELECT COUNT(*) AS ن FROM مهام")
-let نسبة = int((منجزة[0]["ن"] * 100) / كل[0]["ن"])
-print("📊 منجزة:", منجزة[0]["ن"], "من", كل[0]["ن"], "=", نسبة, "%")
+let كلها = db_query(قاعدة, "SELECT COUNT(*) AS ن FROM مهام")
+let نسبة = int((منجزة[0]["ن"] * 100) / كلها[0]["ن"])
+print("📊 منجزة:", منجزة[0]["ن"], "من", كلها[0]["ن"], "=", نسبة, "%")
+print("")
+
+print("═══ إنجاز مهمة ═══")
+let تأثر = db_exec(قاعدة, "UPDATE مهام SET منجز = 1 WHERE عنوان = ?", ["نشر APK"])
+print("✅ تأثر:", تأثر, "صف")
+let جديد = db_query(قاعدة, "SELECT COUNT(*) AS ن FROM مهام WHERE منجز = 1")
+print("📊 الآن:", جديد[0]["ن"], "من", كلها[0]["ن"])
 
 db_close(قاعدة)
+print("")
 print("✅ أُغلق التطبيق")`
+  },
+  {
+    name: 'دوال.mdr', ico: '⚡', desc: 'دوال، قيم افتراضية، تفكير، match',
+    code: `// ═══ ⚡ الدوال ═══
+fn تحية(اسم, لقب = "المهندس") {
+  return "أهلاً " + لقب + " " + اسم
+}
+print(تحية("علي"))
+print(تحية("سارة", "الدكتورة"))
+print("")
+
+fn fac(n) {
+  if n <= 1 {
+    return 1
   }
+  return n * fac(n - 1)
+}
+print("5! =", fac(5))
+print("")
+
+fn تصنيف(عمر) {
+  match عمر {
+    18 => {
+      return "بالغ جديد"
+    }
+    30 => {
+      return "عمر الذروة"
+    }
+    else => {
+      return "عمر آخر"
+    }
+  }
+}
+print("18 →", تصنيف(18))
+print("30 →", تصنيف(30))
+print("45 →", تصنيف(45))
+print("")
+
+// حلقة for جديدة
+let مجموع = 0
+for i from 1 to 10 {
+  مجموع += i
+}
+print("مجموع 1..10 =", مجموع)
+
+// قائمة
+let أرقام = [3, 1, 4, 1, 5, 9, 2, 6]
+print("مرتبة:", sort(أرقام))
+print("مجموع:", sum(أرقام))
+print("عكسي:", reverse(أرقام))`
+  },
+  {
+    name: 'نصوص.mdr', ico: '📝', desc: 'معالجة نصوص عربية',
+    code: `// ═══ 📝 النصوص ═══
+let جملة = "البرمجة بالعربية ممكنة"
+print("الجملة:", جملة)
+print("الطول:", len(جملة))
+print("")
+
+let كلمات = split(جملة, " ")
+print("عدد الكلمات:", len(كلمات))
+for ك in كلمات {
+  print("  •", ك, "(" + str(len(ك)) + ")")
+}
+print("")
+
+print("كبيرة:", upper(جملة))
+print("صغيرة:", lower("ABC"))
+print("مقطوعة:", trim("   مرحبا   "))
+print("")
+
+// بناء نص
+let ناتج = ""
+for i from 1 to 5 {
+  ناتج += str(i) + " "
+}
+print("تسلسل:", ناتج)`
+  },
+  {
+    name: 'خرائط.mdr', ico: '🗺️', desc: 'خرائط وقوائم',
+    code: `// ═══ 🗺️ الخرائط ═══
+let شخص = {"اسم": "علي", "عمر": 30, "مدينة": "بغداد"}
+print("الاسم:", شخص["اسم"])
+print("العمر:", شخص["عمر"])
+print("المدينة:", شخص["مدينة"])
+print("")
+
+let مفاتيح = keys(شخص)
+print("عدد الحقول:", len(مفاتيح))
+for م in مفاتيح {
+  print("  ", م, "=", شخص[م])
+}
+print("")
+
+// قائمة أشخاص
+let أشخاص = [
+  {"اسم": "علي", "عمر": 30},
+  {"اسم": "سارة", "عمر": 25},
+  {"اسم": "حسن", "عمر": 35}
+]
+
+print("═══ الفريق ═══")
+for ش in أشخاص {
+  print("  •", ش["اسم"], "—", ش["عمر"], "سنة")
+}
+print("")
+print("المجموع:", len(أشخاص))`
+  },
 ];
 
-// ═══ خطوط الكود ═══
+/* ═══════════════════════════════════════════
+   المراجع
+   ═══════════════════════════════════════════ */
 const codeEl = document.getElementById('code');
-const linesEl = document.getElementById('lines');
+const gutter = document.getElementById('gutter');
+const hlInner = document.getElementById('hlInner');
+const highlight = document.getElementById('highlight');
+const outEl = document.getElementById('out');
+const outputEl = document.getElementById('output');
+const dot = document.getElementById('dot');
+const statustxt = document.getElementById('statustxt');
+const timing = document.getElementById('timing');
+const fname = document.getElementById('fname');
+const fstat = document.getElementById('fstat');
+const fileDot = document.getElementById('fileDot');
+const cursorInfo = document.getElementById('cursorInfo');
+const diagEl = document.getElementById('diag');
 
-function syncLines() {
-  const n = codeEl.value.split('\n').length;
-  let s = '';
-  for (let i = 1; i <= n; i++) s += i + '\n';
-  linesEl.textContent = s;
-  linesEl.scrollTop = codeEl.scrollTop;
+/* ═══════════════════════════════════════════
+   تلوين الصيغة
+   ═══════════════════════════════════════════ */
+const KW = new Set(['let','fn','if','else','while','return','for','in','from','to','step','break','continue','match','par','true','false','nil','and','or','not','throw','do','type','struct','enum','const','pure','when','requires','ensures','invariant','include']);
+
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function highlightCode(src) {
+  // نحلل يدوياً بدقة لتجنب إفساد النصوص
+  let out = '';
+  let i = 0;
+  const n = src.length;
+
+  while (i < n) {
+    const c = src[i];
+
+    // تعليق //
+    if (c === '/' && src[i+1] === '/') {
+      let j = i;
+      while (j < n && src[j] !== '\n') j++;
+      out += '<span class="c">' + esc(src.slice(i, j)) + '</span>';
+      i = j;
+      continue;
+    }
+    // تعليق #
+    if (c === '#') {
+      let j = i;
+      while (j < n && src[j] !== '\n') j++;
+      out += '<span class="c">' + esc(src.slice(i, j)) + '</span>';
+      i = j;
+      continue;
+    }
+    // /* */
+    if (c === '/' && src[i+1] === '*') {
+      let j = i + 2;
+      while (j < n && !(src[j] === '*' && src[j+1] === '/')) j++;
+      j = Math.min(n, j + 2);
+      out += '<span class="c">' + esc(src.slice(i, j)) + '</span>';
+      i = j;
+      continue;
+    }
+    // نص
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && src[j] !== c) {
+        if (src[j] === '\\') j++;
+        j++;
+      }
+      j = Math.min(n, j + 1);
+      out += '<span class="s">' + esc(src.slice(i, j)) + '</span>';
+      i = j;
+      continue;
+    }
+    // رقم
+    if (/[0-9٠-٩]/.test(c)) {
+      let j = i;
+      while (j < n && /[0-9٠-٩._]/.test(src[j])) j++;
+      out += '<span class="n">' + esc(src.slice(i, j)) + '</span>';
+      i = j;
+      continue;
+    }
+    // معرّف
+    if (/[\p{L}_]/u.test(c)) {
+      let j = i;
+      while (j < n && /[\p{L}\p{N}_]/u.test(src[j])) j++;
+      const word = src.slice(i, j);
+      if (KW.has(word)) out += '<span class="k">' + word + '</span>';
+      else if (word === 'print' || word === 'input' || word === 'len' || word === 'str' ||
+               word === 'int' || word === 'random' || word === 'push' || word === 'pop' ||
+               word.startsWith('db_') || word === 'sort' || word === 'sum' || word === 'keys' ||
+               word === 'split' || word === 'join' || word === 'upper' || word === 'lower' ||
+               word === 'trim' || word === 'abs' || word === 'min' || word === 'max' ||
+               word === 'range' || word === 'reverse' || word === 'values' || word === 'has' ||
+               word === 'type' || word === 'round' || word === 'floor' || word === 'ceil' ||
+               word === 'sqrt' || word === 'pow' || word === 'contains' || word === 'repeat') {
+        out += '<span class="f">' + word + '</span>';
+      } else if ('Int Float Str Bool Any List Map'.includes(word)) {
+        out += '<span class="t">' + word + '</span>';
+      } else {
+        out += esc(word);
+      }
+      i = j;
+      continue;
+    }
+    // رموز
+    if ('+-*/%<>=!&|^~?:.,()[]{}'.includes(c)) {
+      // عامل ->
+      if (c === '-' && src[i+1] === '>') {
+        out += '<span class="o">-&gt;</span>'; i += 2; continue;
+      }
+      if (c === '=' && src[i+1] === '>') {
+        out += '<span class="o">=&gt;</span>'; i += 2; continue;
+      }
+      if (c === '=' && src[i+1] === '=') {
+        out += '<span class="o">==</span>'; i += 2; continue;
+      }
+      if (c === '!' && src[i+1] === '=') {
+        out += '<span class="o">!=</span>'; i += 2; continue;
+      }
+      if ((c === '+' || c === '-' || c === '*' || c === '/' || c === '%' || c === '<' || c === '>' || c === '=') && src[i+1] === '=') {
+        out += '<span class="o">' + esc(c + '=') + '</span>'; i += 2; continue;
+      }
+      if ((c === '&' && src[i+1] === '&') || (c === '|' && src[i+1] === '|')) {
+        out += '<span class="o">' + esc(c + c) + '</span>'; i += 2; continue;
+      }
+      if ('+-*/%<>=!&|'.includes(c)) out += '<span class="o">' + esc(c) + '</span>';
+      else out += esc(c);
+      i++;
+      continue;
+    }
+    out += esc(c);
+    i++;
+  }
+  return out;
 }
-codeEl.addEventListener('input', syncLines);
-codeEl.addEventListener('scroll', () => { linesEl.scrollTop = codeEl.scrollTop; });
+
+/* ═══════════════════════════════════════════
+   تحديث العرض
+   ═══════════════════════════════════════════ */
+let errorLines = new Set();
+
+function render() {
+  const src = codeEl.value;
+  hlInner.innerHTML = highlightCode(src) + '\n';
+
+  // أرقام الأسطر
+  const lines = src.split('\n').length;
+  let g = '';
+  for (let i = 1; i <= lines; i++) {
+    const cls = errorLines.has(i) ? 'errln' : '';
+    g += (cls ? `<span class="${cls}">${i}</span>` : i) + '\n';
+  }
+  gutter.innerHTML = g;
+  gutter.scrollTop = codeEl.scrollTop;
+  highlight.scrollTop = codeEl.scrollTop;
+  highlight.scrollLeft = codeEl.scrollLeft;
+}
+
+function updateCursor() {
+  const pos = codeEl.selectionStart;
+  const before = codeEl.value.slice(0, pos);
+  const ln = before.split('\n').length;
+  const col = pos - before.lastIndexOf('\n');
+  cursorInfo.textContent = ln + ':' + col;
+}
+
+codeEl.addEventListener('input', () => {
+  render();
+  updateCursor();
+  checkLive();
+  saveAuto();
+});
+codeEl.addEventListener('scroll', () => {
+  gutter.scrollTop = codeEl.scrollTop;
+  highlight.scrollTop = codeEl.scrollTop;
+  highlight.scrollLeft = codeEl.scrollLeft;
+});
+codeEl.addEventListener('keyup', updateCursor);
+codeEl.addEventListener('click', updateCursor);
 
 // Tab → مسافتان
 codeEl.addEventListener('keydown', e => {
@@ -397,106 +714,168 @@ codeEl.addEventListener('keydown', e => {
     const s = codeEl.selectionStart, en = codeEl.selectionEnd;
     codeEl.value = codeEl.value.slice(0, s) + '  ' + codeEl.value.slice(en);
     codeEl.selectionStart = codeEl.selectionEnd = s + 2;
-    syncLines();
+    render();
+  }
+  // Ctrl+Enter = تشغيل
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    execute();
+  }
+  // Ctrl+S = تنزيل
+  if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    downloadFile();
   }
 });
 
-// ═══ التنفيذ ═══
-const outEl = document.getElementById('out');
-const outputEl = document.getElementById('output');
-const dot = document.getElementById('dot');
-const statustxt = document.getElementById('statustxt');
-const timing = document.getElementById('timing');
-const fstat = document.getElementById('fstat');
-
-function esc(s) {
-  return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* ═══════════════════════════════════════════
+   التشخيص المباشر
+   ═══════════════════════════════════════════ */
+let diagTimer = null;
+function checkLive() {
+  clearTimeout(diagTimer);
+  diagTimer = setTimeout(() => {
+    const src = codeEl.value.trim();
+    if (!src) {
+      diagEl.classList.remove('on');
+      errorLines.clear();
+      fileDot.className = 'dot';
+      fstat.textContent = '';
+      return;
+    }
+    const c = MDR.compile(src);
+    if (!c.ok) {
+      errorLines.clear();
+      if (c.line) errorLines.add(c.line);
+      diagEl.className = 'diag on';
+      diagEl.innerHTML = `<div class="diag-item error">
+        <span class="ln">${c.line || '?'}</span>
+        <span class="msg">${esc(c.err)}${c.hint ? '<br><span class="hint">💡 ' + esc(c.hint) + '</span>' : ''}</span>
+      </div>`;
+      fileDot.className = 'dot err';
+      fstat.textContent = '⚠ خطأ';
+      render();
+    } else {
+      errorLines.clear();
+      const warns = [...(c.typeErrors || []), ...(c.effectErrors || [])];
+      if (warns.length) {
+        diagEl.className = 'diag on';
+        diagEl.innerHTML = warns.slice(0, 5).map(w =>
+          `<div class="diag-item warn">
+            <span class="ln">${w.line || '?'}</span>
+            <span class="msg">${esc(w.msg)}</span>
+          </div>`
+        ).join('');
+        fileDot.className = 'dot warn';
+        fstat.textContent = warns.length + ' تحذير';
+      } else {
+        diagEl.classList.remove('on');
+        fileDot.className = 'dot ok';
+        fstat.textContent = '✓ سليم';
+      }
+      render();
+    }
+  }, 380);
 }
 
-// ═══ جلسة تفاعلية: نعيد التشغيل بالمدخلات المتراكمة حتى يكتمل ═══
-let session = null;   // {src, inputs, seed, transcript}
+/* ═══════════════════════════════════════════
+   التنفيذ
+   ═══════════════════════════════════════════ */
+let session = null;
 
 function execute() {
   const src = codeEl.value;
+  if (!src.trim()) { toast('لا يوجد كود'); return; }
+
   session = {src, inputs: [], seed: (Date.now() & 0x7fffffff) || 1};
   outputEl.classList.add('on');
   outEl.innerHTML = '';
-  dot.className = 'status-dot';
+  dot.className = 'statusDot run';
   statustxt.textContent = 'يعمل...';
   timing.textContent = '';
-  fstat.textContent = 'يعمل...';
-  hideInputRow();
+  hideInput();
 
-  setTimeout(() => runSession(), 15);
+  setTimeout(runSession, 12);
 }
 
 function runSession() {
   if (!session) return;
-  const r = MDR.run(session.src, {inputs: session.inputs, seed: session.seed});
+  const compiled = MDR.compile(session.src);
+  if (!compiled.ok) {
+    dot.className = 'statusDot err';
+    statustxt.textContent = 'خطأ في الصيغة';
+    fstat.textContent = '✗ خطأ';
+    outEl.innerHTML = `<span class="err">✗ سطر ${compiled.line || '?'}: ${esc(compiled.err)}</span>`
+      + (compiled.hint ? `\n<span class="meta">💡 ${esc(compiled.hint)}</span>` : '');
+    session = null;
+    return;
+  }
+
+  const r = MDR.runCompiled(compiled.prog, {inputs: session.inputs, seed: session.seed});
   const ms = Math.round(r.ms);
 
   if (r.needsInput) {
-    // البرنامج ينتظر إدخالاً — نعرض ما جرى حتى الآن ثم نفتح الصف
-    session.pending = r.needsInput;
-    renderPartial(r);
-    showInputRow(r.needsInput.prompt);
+    statustxt.textContent = '⏳ ينتظر إدخالاً';
+    fstat.textContent = '⏳ ينتظر';
+    dot.className = 'statusDot run';
+    showInput(r.needsInput.prompt);
+    // نعرض المخرجات الجزئية بتشغيل جديد مع التقاط print
+    renderPartialOutput();
     return;
   }
 
   if (r.ok) {
-    dot.className = 'status-dot ok';
+    dot.className = 'statusDot ok';
     statustxt.textContent = 'نجح';
     timing.textContent = ms + 'ms';
-    fstat.textContent = '✅ نجح';
+    fstat.textContent = '✓ نجح';
     outEl.innerHTML = r.out
       ? esc(r.out)
-      : '<span class="meta">(لا مخرجات — البرنامج انتهى بلا print)</span>';
-    outEl.innerHTML += `\n<span class="meta">── ${(r.steps||0).toLocaleString()} خطوة · ${ms}ms</span>`;
+      : '<span class="meta">(لا مخرجات — لم يستدعِ البرنامج print)</span>';
+    outEl.innerHTML += `\n<span class="meta">── ${(r.steps || 0).toLocaleString()} خطوة · ${ms}ms</span>`;
     session = null;
   } else {
-    dot.className = 'status-dot err';
-    statustxt.textContent = 'خطأ';
+    dot.className = 'statusDot err';
+    statustxt.textContent = 'خطأ في التنفيذ';
     timing.textContent = ms + 'ms';
-    fstat.textContent = '❌ خطأ';
-    outEl.innerHTML = `<span class="err">❌ سطر ${r.line || '?'}: ${esc(r.err)}</span>`;
+    fstat.textContent = '✗ خطأ';
+    outEl.innerHTML = `<span class="err">✗ سطر ${r.line || '?'}: ${esc(r.err)}</span>`
+      + (r.hint ? `\n<span class="meta">💡 ${esc(r.hint)}</span>` : '');
     session = null;
   }
-  hideInputRow();
+  hideInput();
   outEl.scrollTop = outEl.scrollHeight;
 }
 
-// المخرجات الجزئية: نعيد تشغيل بلا طباعة الأخطاء حتى لحظة الطلب
-function renderPartial() {
-  statustxt.textContent = 'ينتظر إدخالاً…';
-  fstat.textContent = '⏳ ينتظر';
-  dot.className = 'status-dot';
-  // نستخدم نفس الجلسة ونلتقط المخرجات المتاحة بإعادة تشغيل مبتورة
-  // أسهل طريقة: نعيد التشغيل بمُخرِج مؤقت
+function renderPartialOutput() {
+  // نلتقط ما طُبع قبل input بتشغيل ثانٍ مع اعتراض emit
   const captured = [];
+  const proto = MDR.Interp.prototype;
+  const orig = proto.emit;
+  proto.emit = function (s) { captured.push(s); };
   try {
-    const origEmit = MDR.Interp.prototype.emit;
-    MDR.Interp.prototype.emit = function(s) { captured.push(s); origEmit.call(this, s); };
-    try { MDR.run(session.src, {inputs: session.inputs, seed: session.seed}); } catch (e) {}
-    MDR.Interp.prototype.emit = origEmit;
+    const c = MDR.compile(codeEl.value);
+    if (c.ok) MDR.runCompiled(c.prog, {inputs: session.inputs, seed: session.seed});
   } catch (e) {}
-  outEl.innerHTML = esc(captured.join('\n'));
+  proto.emit = orig;
+
+  outEl.innerHTML = captured.length ? esc(captured.join('\n')) : '';
   if (session.inputs.length) {
-    outEl.innerHTML += '<span class="meta">\n── إدخالاتك: ' + esc(session.inputs.join(' · ')) + '</span>';
+    outEl.innerHTML += `\n<span class="meta">── إدخالاتك: ${esc(session.inputs.join(' · '))}</span>`;
   }
   outEl.scrollTop = outEl.scrollHeight;
 }
 
-function showInputRow(prompt) {
-  const row = document.getElementById('inputRow');
+function showInput(prompt) {
   document.getElementById('inpPrompt').textContent = prompt || 'أدخل قيمة:';
   const inp = document.getElementById('inp');
   inp.value = '';
-  row.classList.add('on');
+  document.getElementById('inpRow').classList.add('on');
   setTimeout(() => inp.focus(), 60);
 }
 
-function hideInputRow() {
-  document.getElementById('inputRow').classList.remove('on');
+function hideInput() {
+  document.getElementById('inpRow').classList.remove('on');
 }
 
 function sendInput() {
@@ -505,11 +884,10 @@ function sendInput() {
   const val = inp.value;
   inp.value = '';
   session.inputs.push(val);
-  hideInputRow();
-  setTimeout(() => runSession(), 10);
+  hideInput();
+  setTimeout(runSession, 8);
 }
 
-// Enter في حقل الإدخال = إرسال
 document.getElementById('inp').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); sendInput(); }
 });
@@ -517,75 +895,220 @@ document.getElementById('inp').addEventListener('keydown', e => {
 function clearOut() {
   outEl.innerHTML = '';
   outputEl.classList.remove('on');
-  dot.className = 'status-dot';
+  dot.className = 'statusDot';
   statustxt.textContent = 'المخرجات';
   timing.textContent = '';
-  fstat.textContent = 'جاهز';
+  fstat.textContent = '';
 }
 
-// ═══ الأمثلة ═══
-const exlist = document.getElementById('exlist');
-EXAMPLES.forEach((ex, i) => {
-  const d = document.createElement('div');
-  d.className = 'ex';
-  d.innerHTML = `<div class="ex-ico">${ex.ico}</div>
-    <div class="ex-info"><div class="ex-name">${ex.name}</div>
-    <div class="ex-desc">${ex.desc}</div></div>`;
-  d.onclick = () => { loadExample(i); closeSheet(); };
-  exlist.appendChild(d);
-});
-
-function loadExample(i, tabEl) {
-  const ex = EXAMPLES[i];
-  if (!ex) return;
-  codeEl.value = ex.code;
-  document.getElementById('fname').textContent = ex.name;
-  syncLines();
-  clearOut();
+/* ═══════════════════════════════════════════
+   أدوات
+   ═══════════════════════════════════════════ */
+function fmtCode() {
+  const src = codeEl.value;
   try {
-    localStorage.setItem(LS_KEY, ex.code);
-    localStorage.setItem(LS_NAME, ex.name);
-  } catch (e) {}
-  fstat.textContent = '💾 محفوظ';
-
-  // تحديث التبويب
-  document.querySelectorAll('.tab').forEach((t, j) => {
-    t.classList.toggle('active', j === i);
-  });
+    const f = MDR.format(src);
+    if (f && f !== src) {
+      codeEl.value = f;
+      render();
+      checkLive();
+      saveAuto();
+      toast('✨ نُسّق الكود');
+    } else {
+      toast('الكود منسق أصلاً');
+    }
+  } catch (e) {
+    toast('لا يمكن التنسيق — أخطاء صيغة');
+  }
 }
 
-function openSheet() { document.getElementById('modal').classList.add('on'); }
-function closeSheet() { document.getElementById('modal').classList.remove('on'); }
-
-// ═══ حفظ تلقائي ═══
-const LS_KEY = 'mdr_studio_code_v51';
-const LS_NAME = 'mdr_studio_name_v51';
-
-// استرجاع عند البدء
-try {
-  const saved = localStorage.getItem(LS_KEY);
-  const savedName = localStorage.getItem(LS_NAME);
-  if (saved && saved.trim()) {
-    codeEl.value = saved;
-    if (savedName) document.getElementById('fname').textContent = savedName;
+function checkCode() {
+  checkLive();
+  const c = MDR.compile(codeEl.value);
+  if (!c.ok) {
+    toast('✗ خطأ: ' + (c.err || '').slice(0, 40));
+    return;
   }
-} catch (e) {}
+  const warns = [...(c.typeErrors || []), ...(c.effectErrors || [])];
+  if (!warns.length) toast('✓ لا أخطاء');
+  else toast(warns.length + ' تحذير');
+}
 
-// حفظ عند كل تعديل (مؤجل قليلاً)
+function toggleComment() {
+  const s = codeEl.selectionStart;
+  const src = codeEl.value;
+  const lineStart = src.lastIndexOf('\n', s - 1) + 1;
+  const lineEnd = src.indexOf('\n', s);
+  const line = src.slice(lineStart, lineEnd === -1 ? src.length : lineEnd);
+  const trimmed = line.trimStart();
+  let newLine;
+  if (trimmed.startsWith('//')) {
+    newLine = line.replace('//', '').replace(/^\s/, '');
+  } else {
+    newLine = '// ' + line;
+  }
+  codeEl.value = src.slice(0, lineStart) + newLine + src.slice(lineEnd === -1 ? src.length : lineEnd);
+  render();
+  checkLive();
+}
+
+function insertSnippet(text) {
+  const s = codeEl.selectionStart;
+  const before = codeEl.value.slice(0, s);
+  const after = codeEl.value.slice(codeEl.selectionEnd);
+  const needsNL = before.length > 0 && !before.endsWith('\n');
+  const ins = (needsNL ? '\n' : '') + text;
+  codeEl.value = before + ins + after;
+  codeEl.selectionStart = codeEl.selectionEnd = s + ins.length;
+  render();
+  codeEl.focus();
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(codeEl.value).then(
+    () => toast('📋 نُسخ'),
+    () => toast('تعذر النسخ')
+  );
+}
+
+function downloadFile() {
+  const blob = new Blob([codeEl.value], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname.textContent || 'برنامج.mdr';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('💾 نُزّل');
+}
+
+/* ═══════════════════════════════════════════
+   التوست
+   ═══════════════════════════════════════════ */
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1700);
+}
+
+/* ═══════════════════════════════════════════
+   الحفظ التلقائي
+   ═══════════════════════════════════════════ */
+const LS_KEY = 'mdr_v6_code';
+const LS_NAME = 'mdr_v6_name';
+const LS_TAB = 'mdr_v6_tab';
 let saveTimer = null;
-codeEl.addEventListener('input', () => {
+
+function saveAuto() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
       localStorage.setItem(LS_KEY, codeEl.value);
-      localStorage.setItem(LS_NAME, document.getElementById('fname').textContent);
+      localStorage.setItem(LS_NAME, fname.textContent);
       fstat.textContent = '💾 محفوظ';
     } catch (e) {}
-  }, 400);
-});
+  }, 500);
+}
 
-// تهيئة
-syncLines();
+/* ═══════════════════════════════════════════
+   التبويبات والأمثلة
+   ═══════════════════════════════════════════ */
+const tabsEl = document.getElementById('tabs');
+
+function buildTabs() {
+  EXAMPLES.forEach((ex, i) => {
+    const t = document.createElement('div');
+    t.className = 'tab';
+    t.textContent = ex.name.replace('.mdr', '');
+    t.onclick = () => loadExample(i);
+    tabsEl.appendChild(t);
+  });
+}
+
+function loadExample(i) {
+  const ex = EXAMPLES[i];
+  if (!ex) return;
+  codeEl.value = ex.code;
+  fname.textContent = ex.name;
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', j === i));
+  render();
+  checkLive();
+  clearOut();
+  try {
+    localStorage.setItem(LS_KEY, ex.code);
+    localStorage.setItem(LS_NAME, ex.name);
+    localStorage.setItem(LS_TAB, String(i));
+  } catch (e) {}
+  fstat.textContent = '💾 محفوظ';
+}
+
+/* ═══════════════════════════════════════════
+   نافذة الأمثلة
+   ═══════════════════════════════════════════ */
+function openExamples() {
+  const list = document.getElementById('exlist');
+  list.innerHTML = '';
+  EXAMPLES.forEach((ex, i) => {
+    const d = document.createElement('div');
+    d.className = 'example';
+    d.innerHTML = `<div class="ico">${ex.ico}</div>
+      <div class="info"><div class="name">${ex.name}</div>
+      <div class="desc">${ex.desc}</div></div>`;
+    d.onclick = () => { loadExample(i); closeSheet(); };
+    list.appendChild(d);
+  });
+  document.getElementById('modal').classList.add('on');
+}
+
+function closeSheet() {
+  document.getElementById('modal').classList.remove('on');
+}
+
+/* ═══════════════════════════════════════════
+   البدء
+   ═══════════════════════════════════════════ */
+function start() {
+  document.getElementById('welcome').classList.add('hide');
+  codeEl.focus();
+}
+
+/* ═══════════════════════════════════════════
+   التهيئة
+   ═══════════════════════════════════════════ */
+buildTabs();
+
+// استرجاع
+try {
+  const saved = localStorage.getItem(LS_KEY);
+  const savedName = localStorage.getItem(LS_NAME);
+  const savedTab = localStorage.getItem(LS_TAB);
+  if (saved && saved.trim()) {
+    codeEl.value = saved;
+    if (savedName) {
+      fname.textContent = savedName;
+      const idx = EXAMPLES.findIndex(e => e.name === savedName);
+      if (idx >= 0) {
+        document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', j === idx));
+      }
+    }
+  } else {
+    loadExample(0);
+  }
+} catch (e) {
+  loadExample(0);
+}
+
+render();
+updateCursor();
+checkLive();
+
+// تحديث المؤشر عند التمرير
+document.getElementById('output').addEventListener('transitionend', () => {
+  outEl.scrollTop = outEl.scrollHeight;
+});
 </script>
 </body>
 </html>
