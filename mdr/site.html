@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDR 6.0 — لغة برمجة عربية كاملة | محرر · لعبة · تطبيق · APK</title>
+<meta name="description" content="MDR — لغة برمجة عربية حقيقية. محرر أكواد احترافي، لعبة تفاعلية، تطبيق قاعدة بيانات، APK أندرويد، ومحرك بايثون بديل. مع 223 اختباراً ناجحاً.">
+<meta name="theme-color" content="#04080f">
+<meta property="og:title" content="MDR 6.0 — لغة برمجة عربية">
+<meta property="og:description" content="لغة برمجة عربية كاملة: محرر في المتصفح + APK + محرك بايثون + دليل للـAI">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2304080f'/%3E%3Ctext x='50' y='68' font-size='52' font-weight='900' fill='%2322d3ee' text-anchor='middle' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#04080f; --bg2:#02060c; --panel:#0a1526; --panel2:#071020;
+    --line:#16304d; --line2:#0d1f33;
+    --cyan:#22d3ee; --blue:#0a84ff; --purple:#a855f7;
+    --green:#22c55e; --red:#ef4444; --gold:#ffd166;
+    --text:#e8f4ff; --muted:#7b9ac0; --dim:#415a7a;
+    --mono:ui-monospace,'SF Mono','Cascadia Code','Courier New',monospace;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Tajawal','Segoe UI',system-ui,-apple-system,sans-serif;
+    line-height:1.7; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(34,211,238,.3)}
+
+  /* ═══ خلفية متحركة ═══ */
+  .bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-glow::before,.bg-glow::after{
+    content:'';position:absolute;border-radius:50%;filter:blur(120px);opacity:.16;
+    animation:float 22s ease-in-out infinite;
+  }
+  .bg-glow::before{
+    width:520px;height:520px;background:var(--cyan);
+    top:-160px;right:-120px;
+  }
+  .bg-glow::after{
+    width:440px;height:440px;background:var(--purple);
+    bottom:10%;left:-140px;animation-delay:-11s;
+  }
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(36px,-36px) scale(1.1)}
+  }
+  .grid-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4;
+    background-image:
+      linear-gradient(rgba(22,48,77,.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,48,77,.35) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  /* ═══ شريط التنقل ═══ */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(4,8,15,.85);backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line2);
+  }
+  .nav-in{
+    max-width:1180px;margin:0 auto;padding:11px 20px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:900;
+    font-size:20px;letter-spacing:-.6px;text-decoration:none;
+    background:linear-gradient(135deg,#fff,var(--cyan) 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    flex-shrink:0}
+  .ver-pill{font-size:10px;color:var(--cyan);border:1px solid rgba(34,211,238,.35);
+    padding:2px 8px;border-radius:100px;font-weight:800;
+    background:rgba(34,211,238,.08);flex-shrink:0}
+  .nav-links{display:flex;gap:3px;margin-inline-start:auto;flex-wrap:wrap}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;
+    padding:7px 11px;border-radius:8px;transition:.15s;white-space:nowrap;
+  }
+  .nav-links a:hover{color:var(--cyan);background:rgba(34,211,238,.08)}
+  .nav-cta{
+    padding:8px 15px;border-radius:9px;text-decoration:none;font-size:13px;
+    font-weight:800;color:#02060c;background:linear-gradient(135deg,var(--blue),var(--cyan));
+    white-space:nowrap;flex-shrink:0;transition:.15s;
+    box-shadow:0 3px 16px rgba(34,211,238,.26);
+  }
+  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 5px 22px rgba(34,211,238,.36)}
+
+  /* ═══ الحاوية ═══ */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+  section{padding:72px 0;position:relative}
+  section:nth-child(even){background:rgba(10,21,38,.22)}
+
+  /* ═══ العناوين ═══ */
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 13px;border-radius:100px;
+    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.28);
+    color:var(--cyan);font-size:11.5px;font-weight:800;margin-bottom:16px;
+  }
+  h1{
+    font-size:clamp(36px,7vw,68px);line-height:1.06;font-weight:900;
+    letter-spacing:-2.2px;margin-bottom:20px;
+  }
+  h1 .grad{
+    background:linear-gradient(135deg,#22d3ee,#0a84ff 45%,#a855f7);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  h2{
+    font-size:clamp(26px,4.6vw,40px);line-height:1.14;font-weight:900;
+    letter-spacing:-1.2px;margin-bottom:14px;
+  }
+  h3{font-size:17px;font-weight:800;margin-bottom:9px;letter-spacing:-.3px}
+  .lead{
+    font-size:clamp(15px,2.2vw,17.5px);color:var(--muted);
+    max-width:680px;line-height:1.85;
+  }
+  .center{text-align:center}
+  .center .lead{margin-inline:auto}
+
+  /* ═══ البطل ═══ */
+  .hero{padding:58px 0 50px;text-align:center}
+  .hero .lead{margin:0 auto 30px}
+  .hero-sub{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;
+  }
+  .cta-row{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+  .cta{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 28px;border-radius:12px;text-decoration:none;
+    font-size:15px;font-weight:900;transition:.18s;border:none;cursor:pointer;
+    font-family:inherit;
+  }
+  .cta-p{
+    background:linear-gradient(135deg,var(--blue),var(--cyan));color:#02060c;
+    box-shadow:0 6px 26px rgba(34,211,238,.32);
+  }
+  .cta-p:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(34,211,238,.44)}
+  .cta-s{
+    background:rgba(255,255,255,.06);color:var(--text);
+    border:1px solid var(--line);
+  }
+  .cta-s:hover{background:rgba(255,255,255,.1);border-color:var(--cyan);transform:translateY(-2px)}
+
+  .stats-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:12px;max-width:760px;margin:38px auto 0;
+  }
+  .stat{
+    background:rgba(10,21,38,.6);border:1px solid var(--line2);
+    border-radius:13px;padding:14px 10px;text-align:center;
+    backdrop-filter:blur(8px);transition:.2s;
+  }
+  .stat:hover{border-color:rgba(34,211,238,.3);transform:translateY(-2px)}
+  .stat-n{
+    font-size:clamp(24px,4vw,32px);font-weight:900;line-height:1;
+    background:linear-gradient(135deg,#fff,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat-l{font-size:11px;color:var(--dim);font-weight:700;margin-top:5px}
+
+  /* ═══ شبكة البطاقات ═══ */
+  .cards{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));
+    gap:15px;margin-top:30px;
+  }
+  .card{
+    background:linear-gradient(160deg,rgba(10,21,38,.9),rgba(7,16,32,.75));
+    border:1px solid var(--line2);border-radius:16px;padding:22px;
+    transition:.22s;position:relative;overflow:hidden;
+    text-decoration:none;color:inherit;display:block;
+  }
+  .card::before{
+    content:'';position:absolute;inset:0;opacity:0;transition:.3s;
+    background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.09),transparent 40%);
+    pointer-events:none;
+  }
+  .card:hover{border-color:rgba(34,211,238,.32);transform:translateY(-3px);
+    box-shadow:0 12px 40px rgba(0,0,0,.4)}
+  .card:hover::before{opacity:1}
+  .card-ico{
+    width:44px;height:44px;border-radius:12px;display:flex;
+    align-items:center;justify-content:center;font-size:21px;
+    margin-bottom:14px;background:rgba(34,211,238,.1);
+    border:1px solid rgba(34,211,238,.22);
+  }
+  .card-ico.p{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.22)}
+  .card-ico.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.22)}
+  .card-ico.o{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.22)}
+  .card p{color:var(--muted);font-size:13.5px;line-height:1.75}
+  .card-link{
+    display:inline-flex;align-items:center;gap:5px;margin-top:13px;
+    font-size:12.5px;font-weight:800;color:var(--cyan);text-decoration:none;
+  }
+
+  /* ═══ صندوق الكود ═══ */
+  .codewrap{
+    background:#02060c;border:1px solid var(--line);border-radius:15px;
+    overflow:hidden;margin-top:26px;
+    box-shadow:0 18px 60px rgba(0,0,0,.55);
+  }
+  .codehead{
+    display:flex;align-items:center;gap:8px;padding:10px 14px;
+    background:linear-gradient(180deg,#0a1526,#071020);
+    border-bottom:1px solid var(--line);
+  }
+  .dots{display:flex;gap:5px}
+  .dots i{width:9px;height:9px;border-radius:50%;display:block}
+  .dots i:nth-child(1){background:#ff5f56}
+  .dots i:nth-child(2){background:#ffbd2e}
+  .dots i:nth-child(3){background:#27c93f}
+  .codehead .fn{font-size:11.5px;color:var(--muted);margin-inline-start:6px;
+    font-family:var(--mono)}
+  .codehead .rt{margin-inline-start:auto;font-size:10.5px;color:var(--dim)}
+  pre.code{
+    padding:16px 18px;overflow-x:auto;font-family:var(--mono);
+    font-size:13px;line-height:1.72;direction:ltr;text-align:left;
+    color:#c8d8ec;margin:0;
+  }
+  pre.code .k{color:#ff79c6;font-weight:600}
+  pre.code .f{color:#8be9fd}
+  pre.code .s{color:#f1fa8c}
+  pre.code .n{color:#bd93f9}
+  pre.code .c{color:#6272a4;font-style:italic}
+  pre.code .o{color:#ffb86c}
+
+  /* ═══ جدول الميزات ═══ */
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:13px;margin-top:26px;
+  }
+  .feat{
+    display:flex;gap:11px;padding:16px;
+    background:rgba(10,21,38,.55);border:1px solid var(--line2);
+    border-radius:12px;transition:.18s;
+  }
+  .feat:hover{border-color:rgba(34,211,238,.26);background:rgba(10,21,38,.8)}
+  .feat-ic{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);
+  }
+  .feat-b{min-width:0}
+  .feat-b b{font-size:13.5px;display:block;margin-bottom:3px}
+  .feat-b span{font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ═══ شريط التحميل ═══ */
+  .dl-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;margin-top:28px;
+  }
+  .dl{
+    display:flex;flex-direction:column;gap:10px;padding:22px;
+    background:linear-gradient(155deg,rgba(10,21,38,.95),rgba(7,16,32,.8));
+    border:1px solid var(--line2);border-radius:15px;
+    text-decoration:none;color:inherit;transition:.2s;
+  }
+  .dl:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.36);
+    box-shadow:0 14px 44px rgba(0,0,0,.45)}
+  .dl-ico{font-size:29px}
+  .dl-t{font-size:15.5px;font-weight:900;letter-spacing:-.3px}
+  .dl-d{font-size:12px;color:var(--muted);line-height:1.6}
+  .dl-meta{
+    font-size:10.5px;color:var(--dim);font-family:var(--mono);
+    margin-top:auto;padding-top:8px;border-top:1px solid var(--line2);
+  }
+  .dl-go{font-size:12px;font-weight:800;color:var(--cyan);margin-top:4px}
+
+  /* ═══ المحرر المدمج ═══ */
+  .embed{
+    margin-top:26px;background:#02060c;border:1px solid var(--line);
+    border-radius:15px;overflow:hidden;
+    box-shadow:0 18px 60px rgba(0,0,0,.55);
+    display:flex;flex-direction:column;height:520px;
+  }
+  .embed-top{
+    display:flex;align-items:center;gap:7px;padding:9px 13px;
+    background:linear-gradient(180deg,#0a1526,#071020);
+    border-bottom:1px solid var(--line);flex-shrink:0;
+  }
+  .embed-top .fn{font-size:11.5px;color:var(--cyan);font-family:var(--mono);font-weight:700}
+  .embed-top .st{margin-inline-start:auto;font-size:10.5px;color:var(--dim)}
+  .embed-body{flex:1;display:flex;overflow:hidden;direction:ltr}
+  .embed-body textarea{
+    flex:1;background:transparent;border:none;outline:none;resize:none;
+    color:#c8d8ec;font-family:var(--mono);font-size:13px;line-height:1.72;
+    padding:13px 15px;direction:ltr;text-align:left;tab-size:2;
+    white-space:pre;overflow:auto;caret-color:var(--cyan);
+  }
+  .embed-out{
+    height:0;overflow:hidden;transition:height .22s;
+    background:#010509;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;line-height:1.7;
+    white-space:pre-wrap;direction:rtl;text-align:right;
+    color:#b8d4ec;padding:0 14px;flex-shrink:0;
+  }
+  .embed-out.on{height:150px;padding:11px 14px;overflow:auto}
+  .embed-btns{
+    display:flex;gap:7px;padding:9px 12px;background:var(--panel2);
+    border-top:1px solid var(--line);flex-shrink:0;
+  }
+  .eb{
+    padding:9px 17px;border-radius:9px;border:none;font-family:inherit;
+    font-size:13px;font-weight:800;cursor:pointer;transition:.14s;color:#fff;
+  }
+  .eb:active{transform:scale(.96)}
+  .eb.run{background:linear-gradient(135deg,#16a34a,#22c55e);flex:1;
+    box-shadow:0 3px 14px rgba(34,197,94,.26)}
+  .eb.ghost{background:rgba(255,255,255,.06);color:var(--muted)}
+
+  /* ═══ الميزات الكبيرة ═══ */
+  .big-feat{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:18px;margin-top:30px;
+  }
+  .bf{
+    padding:26px;border-radius:18px;position:relative;overflow:hidden;
+    border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(10,21,38,.92),rgba(7,16,32,.7));
+  }
+  .bf::after{
+    content:'';position:absolute;top:-60px;left:-60px;width:180px;height:180px;
+    border-radius:50%;filter:blur(60px);opacity:.25;pointer-events:none;
+  }
+  .bf.c::after{background:var(--cyan)}
+  .bf.p::after{background:var(--purple)}
+  .bf.g::after{background:var(--green)}
+  .bf h3{font-size:18px;position:relative}
+  .bf p{color:var(--muted);font-size:13.5px;line-height:1.8;position:relative}
+  .bf ul{list-style:none;margin-top:12px;position:relative}
+  .bf li{
+    font-size:12.5px;color:#a8c4e0;padding:4px 0;
+    display:flex;gap:8px;align-items:start;
+  }
+  .bf li::before{content:'▸';color:var(--cyan);font-weight:900;flex-shrink:0}
+
+  /* ═══ الخط الزمني ═══ */
+  .timeline{position:relative;margin-top:32px;padding-inline-start:22px}
+  .timeline::before{
+    content:'';position:absolute;inset-inline-start:6px;top:6px;bottom:6px;
+    width:2px;background:linear-gradient(180deg,var(--cyan),var(--purple),transparent);
+  }
+  .tl{position:relative;padding-bottom:24px}
+  .tl::before{
+    content:'';position:absolute;inset-inline-start:-22px;top:7px;
+    width:11px;height:11px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 0 4px rgba(34,211,238,.13);
+  }
+  .tl-v{font-size:11px;font-weight:900;color:var(--cyan);
+    letter-spacing:.6px;margin-bottom:3px;font-family:var(--mono)}
+  .tl h4{font-size:14.5px;font-weight:800;margin-bottom:4px}
+  .tl p{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+  /* ═══ الصدق ═══ */
+  .honest{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:12px;margin-top:24px;
+  }
+  .hn{
+    padding:17px;border-radius:12px;border:1px solid rgba(239,68,68,.24);
+    background:rgba(239,68,68,.05);
+  }
+  .hn b{font-size:13px;color:#ff9a9a;display:block;margin-bottom:4px}
+  .hn span{font-size:12px;color:var(--muted);line-height:1.65}
+
+  /* ═══ التذييل ═══ */
+  footer{
+    border-top:1px solid var(--line2);padding:38px 0 28px;
+    background:var(--bg2);position:relative;z-index:1;
+  }
+  .foot-in{max-width:1180px;margin:0 auto;padding:0 20px}
+  .foot-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:24px;margin-bottom:26px;
+  }
+  .foot-h{font-size:12px;font-weight:900;color:var(--text);
+    margin-bottom:10px;letter-spacing:.4px}
+  .foot-l{list-style:none}
+  .foot-l a{
+    color:var(--muted);text-decoration:none;font-size:12.5px;
+    padding:3px 0;display:block;transition:.14s;
+  }
+  .foot-l a:hover{color:var(--cyan)}
+  .foot-bot{
+    border-top:1px solid var(--line2);padding-top:18px;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);
+  }
+
+  /* ═══ استجابة ═══ */
+  @media (max-width:720px){
+    .nav-links{display:none}
+    section{padding:52px 0}
+    .hero{padding:38px 0 34px}
+    .embed{height:440px}
+    .embed-out.on{height:130px}
+  }
+  @media (max-width:420px){
+    .cta{padding:12px 22px;font-size:14px}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* ═══ ظهور تدريجي ═══ */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
+  .reveal.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="grid-bg"></div>
+
+<!-- ═══ التنقل ═══ -->
+<nav>
+  <div class="nav-in">
+    <a href="#" class="brand">MDR</a>
+    <span class="ver-pill">v6.0</span>
+    <div class="nav-links">
+      <a href="#editor">المحرر</a>
+      <a href="#features">الميزات</a>
+      <a href="#download">التحميل</a>
+      <a href="#ai">للـAI</a>
+      <a href="#versions">الإصدارات</a>
+      <a href="#honest">بصراحة</a>
+    </div>
+    <a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank" rel="noopener" class="nav-cta">GitHub ↗</a>
+  </div>
+</nav>
+
+<!-- ═══ البطل ═══ -->
+<header class="hero wrap">
+  <div class="reveal">
+    <span class="tag">✦ الإصدار 6.0 — إطلاق كامل</span>
+    <h1>
+      اكتب بالعربية.<br>
+      <span class="grad">شغّل فوراً.</span>
+    </h1>
+    <p class="lead">
+      MDR لغة برمجة عربية كاملة — محرر احترافي في المتصفح،
+      لعبة تفاعلية، تطبيق قاعدة بيانات، APK أندرويد، وملف اللغة للذكاء الاصطناعي.
+      كل شيء يعمل بلا إنترنت.
+    </p>
+  </div>
+
+  <div class="cta-row reveal" style="margin-top:28px">
+    <a href="#editor" class="cta cta-p">⌨️ جرّب المحرر</a>
+    <a href="#download" class="cta cta-s">📱 حمّل APK</a>
+  </div>
+
+  <div class="stats-row reveal">
+    <div class="stat"><div class="stat-n" data-count="223">0</div><div class="stat-l">اختبار ناجح</div></div>
+    <div class="stat"><div class="stat-n" data-count="81">0</div><div class="stat-l">اختبار محرك JS</div></div>
+    <div class="stat"><div class="stat-n" data-count="43">0</div><div class="stat-l">دالة مدمجة</div></div>
+    <div class="stat"><div class="stat-n" data-count="33">0</div><div class="stat-l">KB — حجم APK</div></div>
+    <div class="stat"><div class="stat-n" data-count="0">0</div><div class="stat-l">أذونات أندرويد</div></div>
+  </div>
+</header>
+
+<!-- ═══ المحرر ═══ -->
+<section id="editor">
+  <div class="wrap">
+    <span class="tag">جرّب الآن — بلا تثبيت</span>
+    <h2>محرر في متصفحك</h2>
+    <p class="lead">
+      اكتب كوداً عربياً أو إنجليزياً وشغّله فوراً. تلوين صيغة، أرقام أسطر،
+      تشخيص مباشر للأخطاء.
+    </p>
+
+    <div class="embed reveal" id="embed">
+      <div class="embed-top">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="fn">برنامج.mdr</span>
+        <span class="st" id="embSt">جاهز</span>
+      </div>
+      <div class="embed-body">
+        <textarea id="embCode" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">// جرّب MDR الآن
+print("مرحبا من MDR 6.0!")
+
+let س = 5
+let ص = 7
+print("المجموع:", س + ص)
+
+fn مربع(ن) {
+  return ن * ن
+}
+print("مربع 9 =", مربع(9))
+
+// أرقام عربية
+print("٥ × ٣ =", ٥ * ٣)
+
+// حلقة for جديدة
+let مجموع = 0
+for i from 1 to 5 {
+  مجموع += i
+}
+print("مجموع 1..5 =", مجموع)</textarea>
+      </div>
+      <div class="embed-out" id="embOut"></div>
+      <div class="embed-btns">
+        <button class="eb run" onclick="embRun()">▶ تشغيل</button>
+        <button class="eb ghost" onclick="embClear()">🗑</button>
+        <a class="eb ghost" href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html"
+           style="text-decoration:none;display:flex;align-items:center">⤢ المحرر الكامل</a>
+      </div>
+    </div>
+
+    <p style="font-size:12px;color:var(--dim);margin-top:10px;text-align:center">
+      المحرر الكامل فيه أمثلة جاهزة، حفظ تلقائي، أدوات تنسيق، وتفاعل كامل مع <code style="color:var(--cyan)">input()</code>
+    </p>
+  </div>
+</section>
+
+<!-- ═══ الميزات ═══ -->
+<section id="features">
+  <div class="wrap">
+    <span class="tag">المحرك</span>
+    <h2>لغة كاملة، لا لعبة</h2>
+    <p class="lead">
+      محلل لفظي، محلل نحوي، فاحص أنواع استدلالي، فاحص آثار، ومفسّر.
+      كل شيء مكتوب بأيدينا.
+    </p>
+
+    <div class="feat-grid reveal">
+      <div class="feat"><div class="feat-ic">🔤</div><div class="feat-b"><b>معرّفات عربية</b><span>متغيرات ودوال بأسماء عربية كاملة — <code>let مجموع = 0</code></span></div></div>
+      <div class="feat"><div class="feat-ic">🔢</div><div class="feat-b"><b>أرقام هندية</b><span>٠١٢٣٤٥٦٧٨٩ تعمل تماماً مثل 0-9</span></div></div>
+      <div class="feat"><div class="feat-ic">🧠</div><div class="feat-b"><b>فحص أنواع</b><span>استدلالي قبل التنفيذ — يكتشف أخطاء الأنواع مبكراً</span></div></div>
+      <div class="feat"><div class="feat-ic">⚡</div><div class="feat-b"><b>فحص آثار</b><span>أنظمة effects — <code>fn f() |io|</code> يضمن النقاء</span></div></div>
+      <div class="feat"><div class="feat-ic">🔀</div><div class="feat-b"><b>match كامل</b><span>أنماط وبديل wildcard مع تعبيرات كتلة</span></div></div>
+      <div class="feat"><div class="feat-ic">🔁</div><div class="feat-b"><b>for جديدة</b><span><code>for i from 1 to 10 step 2</code> و <code>for x in list</code></span></div></div>
+      <div class="feat"><div class="feat-ic">🗄️</div><div class="feat-b"><b>SQL مدمج</b><span>قاعدة بيانات مصغّرة — CREATE/INSERT/SELECT/UPDATE/DELETE</span></div></div>
+      <div class="feat"><div class="feat-ic">🎲</div><div class="feat-b"><b>عشوائي حتمي</b><span>PRNG مبذّر — نفس البذرة = نفس النتيجة</span></div></div>
+      <div class="feat"><div class="feat-ic">⌨️</div><div class="feat-b"><b>input تفاعلي</b><span>البرنامج يتوقف وينتظر إدخالك فعلياً</span></div></div>
+      <div class="feat"><div class="feat-ic">🛡️</div><div class="feat-b"><b>حماية حلقات</b><span>حد خطوات + حد تكرار — لا تعليق أبداً</span></div></div>
+      <div class="feat"><div class="feat-ic">📦</div><div class="feat-b"><b>قوائم وخرائط</b><span><code>[1,2,3]</code> و <code>{"a": 1}</code> مع 30+ دالة</span></div></div>
+      <div class="feat"><div class="feat-ic">✨</div><div class="feat-b"><b>منسّق كود</b><span>زر واحد يعيد تنسيق كودك بمسافات صحيحة</span></div></div>
+    </div>
+
+    <div class="codewrap reveal" style="margin-top:28px">
+      <div class="codehead">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="fn">features.mdr</span>
+        <span class="rt">محرك MDR 6.0</span>
+      </div>
+<pre class="code"><span class="c">// ═══ كل هذا يعمل اليوم ═══</span>
+
+<span class="c">// 1. معرّفات وأرقام عربية</span>
+<span class="k">let</span> مجموع = <span class="n">٠</span>
+<span class="k">for</span> i <span class="k">from</span> <span class="n">1</span> <span class="k">to</span> <span class="n">١٠</span> {
+  مجموع <span class="o">+=</span> i
+}
+<span class="f">print</span>(<span class="s">"المجموع:"</span>, مجموع)  <span class="c">// 55</span>
+
+<span class="c">// 2. دوال بقيم افتراضية</span>
+<span class="k">fn</span> تحية(اسم, لقب = <span class="s">"المهندس"</span>) {
+  <span class="k">return</span> <span class="s">"أهلاً "</span> <span class="o">+</span> لقب <span class="o">+</span> <span class="s">" "</span> <span class="o">+</span> اسم
+}
+<span class="f">print</span>(تحية(<span class="s">"علي"</span>))
+
+<span class="c">// 3. مطابقة أنماط</span>
+<span class="k">match</span> عمر {
+  <span class="n">18</span> <span class="o">=&gt;</span> { <span class="f">print</span>(<span class="s">"بالغ"</span>) }
+  <span class="k">else</span> <span class="o">=&gt;</span> { <span class="f">print</span>(<span class="s">"آخر"</span>) }
+}
+
+<span class="c">// 4. قاعدة بيانات حقيقية</span>
+<span class="k">let</span> db = <span class="f">db_open</span>(<span class="s">":memory:"</span>)
+<span class="f">db_exec</span>(db, <span class="s">"CREATE TABLE مهام (id INTEGER PRIMARY KEY, عنوان TEXT)"</span>)
+<span class="f">db_exec</span>(db, <span class="s">"INSERT INTO مهام (عنوان) VALUES (?)"</span>, [<span class="s">"تعلم MDR"</span>])
+
+<span class="k">let</span> الكل = <span class="f">db_query</span>(db, <span class="s">"SELECT * FROM مهام"</span>)
+<span class="f">print</span>(الكل[<span class="n">0</span>][<span class="s">"عنوان"</span>])  <span class="c">// تعلم MDR</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ التحميل ═══ -->
+<section id="download">
+  <div class="wrap">
+    <span class="tag">جاهز للاستخدام</span>
+    <h2>حمّل وابدأ</h2>
+    <p class="lead">
+      APK للأندرويد، حزمة مصدر كاملة، ملف مستقل للمتصفح، وملف اللغة للـAI.
+      كلها مجانية بلا قيود.
+    </p>
+
+    <div class="dl-grid reveal">
+      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-v5.1.apk">
+        <div class="dl-ico">📱</div>
+        <div class="dl-t">MDR Studio — APK</div>
+        <div class="dl-d">تطبيق أندرويد موقّع. محرر + لعبة + تطبيق. يعمل أوفلاين.</div>
+        <div class="dl-meta">33 KB · Android 5.0+ · صفر أذونات</div>
+        <div class="dl-go">تحميل مباشر ←</div>
+      </a>
+
+      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-v5.1-source.zip">
+        <div class="dl-ico">📦</div>
+        <div class="dl-t">الكود المصدري (zip)</div>
+        <div class="dl-d">مشروع أندرويد كامل + build.sh يحوّله APK بأمر واحد. بلا Gradle.</div>
+        <div class="dl-meta">41 KB · JDK 17+ · Android SDK 34</div>
+        <div class="dl-go">تحميل ←</div>
+      </a>
+
+      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-standalone.html">
+        <div class="dl-ico">🌐</div>
+        <div class="dl-t">HTML مستقل</div>
+        <div class="dl-d">ملف واحد فيه المحرر كامل. افتحه بأي متصفح — لا يحتاج سيرفر.</div>
+        <div class="dl-meta">50 KB · بلا تثبيت · بلا إنترنت</div>
+        <div class="dl-go">تحميل ←</div>
+      </a>
+
+      <a class="dl" href="#ai">
+        <div class="dl-ico">🤖</div>
+        <div class="dl-t">ملف اللغة للـAI</div>
+        <div class="dl-d">مواصفات كاملة تخلّي أي AI يبرمج بـMDR بدون معرفة مسبقة.</div>
+        <div class="dl-meta">Markdown · شامل · أمثلة كاملة</div>
+        <div class="dl-go">اقرأ ←</div>
+      </a>
+
+      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language">
+        <div class="dl-ico">💻</div>
+        <div class="dl-t">المترجم الكامل (Python)</div>
+        <div class="dl-d">mdr.py — المترجم الكامل مع الأنواع، bytecode VM، الجسور، و223 اختبار.</div>
+        <div class="dl-meta">GitHub · مفتوح المصدر · MIT</div>
+        <div class="dl-go">المستودع ←</div>
+      </a>
+
+      <a class="dl" href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html">
+        <div class="dl-ico">⚡</div>
+        <div class="dl-t">المحرر في المتصفح</div>
+        <div class="dl-d">افتح مباشرة — بلا تحميل، بلا انتظار. محرر كامل مع أمثلة.</div>
+        <div class="dl-meta">أونلاين · محدّث دائماً</div>
+        <div class="dl-go">افتح ←</div>
+      </a>
+    </div>
+
+    <div style="margin-top:22px;padding:16px 18px;border-radius:12px;
+      background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2)">
+      <b style="color:var(--cyan);font-size:13.5px">💡 zip → APK بأمر واحد</b>
+      <pre class="code" style="margin-top:9px;background:transparent;padding:0;font-size:12.5px"><span class="c"># بعد فك الضغط</span>
+cd mdr-apk
+./build.sh
+<span class="c"># → MDR-Studio-v5.1.apk ✅ موقّع</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ للـAI ═══ -->
+<section id="ai">
+  <div class="wrap">
+    <span class="tag">للذكاء الاصطناعي</span>
+    <h2>ملف اللغة — يخلّي أي AI يبرمج بـMDR</h2>
+    <p class="lead">
+      ملف واحد شامل: القواعد، الكلمات المفتاحية، الدوال المدمجة، أمثلة
+      كاملة، الأخطاء الشائعة. أعدّ الصق الملف في ChatGPT أو Claude وسيبرمج بـMDR.
+    </p>
+
+    <div class="big-feat reveal">
+      <div class="bf c">
+        <h3>📖 مواصفة كاملة</h3>
+        <p>كل ما يحتاجه الـAI ليولّد كود MDR صحيحاً من أول محاولة</p>
+        <ul>
+          <li>الكلمات المفتاحية كاملة (30+)</li>
+          <li>العوامل وأولوياتها</li>
+          <li>الدوال المدمجة (43) بوصف</li>
+          <li>صيغة SQL المدعومة</li>
+          <li>أمثلة من الصفر للمتقدّم</li>
+          <li>أنماط شائعة — حلقات، دوال، قواعد بيانات</li>
+        </ul>
+      </div>
+
+      <div class="bf p">
+        <h3>🎯 مصمم للمنتجية</h3>
+        <p>ليس وثائق مبهرجة — تعليمات دقيقة تنتج كوداً يعمل</p>
+        <ul>
+          <li>قواعد يجب/لا يجب صارمة</li>
+          <li>قائمة أخطاء يقع فيها الـAI</li>
+          <li>output متوقع لكل مثال</li>
+          <li>يمكن اختباره فوراً في المحرر</li>
+          <li>انجليزي وعربي في نفس الملف</li>
+          <li>صيغة Markdown — مقروء للبشر والآلات</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cta-row" style="margin-top:26px;justify-content:flex-start">
+      <a class="cta cta-p" href="https://raw.githubusercontent.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/main/AI-GUIDE.md" target="_blank">
+        📥 حمّل AI-GUIDE.md
+      </a>
+      <a class="cta cta-s" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/AI-GUIDE.md" target="_blank">
+        👁 اقرأ على GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ الإصدارات ═══ -->
+<section id="versions">
+  <div class="wrap">
+    <span class="tag">السجل</span>
+    <h2>من 1.0 إلى 6.0</h2>
+    <p class="lead">
+      كل إصدار أضاف شيئاً حقيقياً. لا وعود — كود يعمل.
+    </p>
+
+    <div class="timeline reveal">
+      <div class="tl">
+        <div class="tl-v">v6.0 — ديسمبر 2025 · إطلاق</div>
+        <h4>محرك JS كامل + محرر احترافي + AI-GUIDE</h4>
+        <p>81 اختبار محرك JS، for/match/قيم افتراضية، تلوين صيغة، تشخيص مباشر،
+           ملف لغة شامل للـAI، موقع كامل، APK محدّث.</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v5.1 — ديسمبر 2025</div>
+        <h4>لعبة + تطبيق + 223 اختبار</h4>
+        <p>لعبة تخمين تفاعلية، تطبيق مهام بقاعدة بيانات، دليل استخدام كامل،
+           اختبارات تكامل للمحرّكين (Python + JS).</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v5.0</div>
+        <h4>نظام أنواع ثابتة</h4>
+        <p>استدلال Hindley-Milner مبسّط، فحص قبل التنفيذ، أدوات تطوير (LSP-like).</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v4.0</div>
+        <h4>أمان + JavaScript</h4>
+        <p>39 اختبار اختراق، sandboxing، تصدير JS، تعليمات أمان صارمة.</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v3.0</div>
+        <h4>bytecode VM + الجسور</h4>
+        <p>VM مستقل للمفسّر الشجري، جسور C/Go/Rust، عقود requires/ensures.</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v2.0</div>
+        <h4>العهود والتوازي</h4>
+        <p>requires/ensures/invariant، par حتمي، تحقق عقود قبل التنفيذ.</p>
+      </div>
+      <div class="tl">
+        <div class="tl-v">v1.0</div>
+        <h4>البداية</h4>
+        <p>Lexer + Parser + Interpreter. متغيرات، دوال، حلقات، شروط، معرّفات عربية.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ الصدق ═══ -->
+<section id="honest">
+  <div class="wrap">
+    <span class="tag">بصراحة تامة</span>
+    <h2>ما لا تدّعيه MDR</h2>
+    <p class="lead">
+      لا نقول إن MDR بديل عن Python أو Rust. هي لغة حقيقية، للتعليم والتجريب،
+      قيد التطوير المستمر. هنا ما لا نستطيع فعله اليوم:
+    </p>
+
+    <div class="honest reveal">
+      <div class="hn"><b>✕ لا generics كاملة</b><span>النظام يدعم قوائم وخرائط، لكن لا parameterised types حقيقية.</span></div>
+      <div class="hn"><b>✕ لا خيوط حقيقية</b><span>par حتمي ومتسلسل، لا تعدد أنوية فعلي.</span></div>
+      <div class="hn"><b>✕ لا Native backend</b><span>المفسّر بايثون — لا ترجمة إلى CPU مباشرة.</span></div>
+      <div class="hn"><b>✕ لا LSP كامل</b><span>محررنا مخصص، لا يتكامل مع VS Code بعد.</span></div>
+      <div class="hn"><b>✕ لا مكتبات خارجية</b><span>لا pip install، لا استيراد حزم غير مدمجة.</span></div>
+      <div class="hn"><b>✕ الجسور تجريبية</b><span>C/Go/Rust تعمل لكن بدون أنواع آمنة على الحدود.</span></div>
+    </div>
+
+    <div style="margin-top:26px;padding:20px;border-radius:14px;
+      background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.24)">
+      <b style="color:var(--green);font-size:14px">✓ وما هو حقيقي:</b>
+      <p style="color:var(--muted);font-size:13px;margin-top:7px;line-height:1.9">
+        223 اختبار ناجح · محلل لفظي ونحوي كامل · فاحص أنواع وفاحص آثار ·
+        مفسّر شجري + bytecode VM · قاعدة بيانات SQL مدمجة · محرك JS يعمل في المتصفح ·
+        APK موقّع يعمل · ملف <b style="color:var(--cyan)">AI-GUIDE</b> كامل ·
+        الكود كله مفتوح المصدر على GitHub.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA نهائي ═══ -->
+<section style="text-align:center;padding:70px 0">
+  <div class="wrap">
+    <h2>جاهز تبدأ؟</h2>
+    <p class="lead" style="margin:0 auto 28px">
+      افتح المحرر الآن — بلا تثبيت، بلا حساب، بلا إنترنت.
+    </p>
+    <div class="cta-row">
+      <a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html" class="cta cta-p">⌨️ المحرر الآن</a>
+      <a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-v5.1.apk" class="cta cta-s">📱 APK</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ التذييل ═══ -->
+<footer>
+  <div class="foot-in">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-h">MDR</div>
+        <p style="color:var(--dim);font-size:12px;line-height:1.75">
+          لغة برمجة عربية.<br>
+          مفتوحة المصدر · MIT<br>
+          بغداد · 2025
+        </p>
+      </div>
+      <div>
+        <div class="foot-h">المنتج</div>
+        <ul class="foot-l">
+          <li><a href="#editor">المحرر</a></li>
+          <li><a href="#features">الميزات</a></li>
+          <li><a href="#download">التحميل</a></li>
+          <li><a href="#ai">للـAI</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="foot-h">المصادر</div>
+        <ul class="foot-l">
+          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank">GitHub</a></li>
+          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases" target="_blank">الإصدارات</a></li>
+          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/AI-GUIDE.md" target="_blank">AI-GUIDE</a></li>
+          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/README.md" target="_blank">README</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="foot-h">روابط سريعة</div>
+        <ul class="foot-l">
+          <li><a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html">المحرر الكامل</a></li>
+          <li><a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/">الصفحة الرئيسية</a></li>
+          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-v5.1.apk">APK مباشر</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2025 MDR Language · MIT License · صُنع في العراق</span>
+      <span>223/223 اختبار ناجح · v6.0</span>
+    </div>
+  </div>
+</footer>
+
+<script src="site-engine.js"></script>
+<script>
+/* ═══ عدّادات ═══ */
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count, 10);
+    if (target === 0) { el.textContent = '0'; return; }
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(target / 38));
+    const t = setInterval(() => {
+      cur += step;
+      if (cur >= target) { cur = target; clearInterval(t); }
+      el.textContent = cur;
+    }, 22);
+  });
+}
+
+/* ═══ ظهور تدريجي ═══ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('on');
+      if (e.target.querySelector('[data-count]')) animateCounters();
+    }
+  });
+}, {threshold: 0.12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ═══ إضاءة البطاقات ═══ */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+/* ═══ المحرر المدمج ═══ */
+const embCode = document.getElementById('embCode');
+const embOut = document.getElementById('embOut');
+const embSt = document.getElementById('embSt');
+
+function embRun() {
+  const src = embCode.value;
+  if (!src.trim()) return;
+  embOut.classList.add('on');
+  embOut.textContent = '';
+  embSt.textContent = 'يعمل...';
+  setTimeout(() => {
+    try {
+      const r = MDR.run(src);
+      if (r.ok) {
+        embOut.textContent = r.out || '(لا مخرجات)';
+        embSt.textContent = '✓ نجح · ' + Math.round(r.ms) + 'ms';
+      } else {
+        embOut.textContent = '❌ سطر ' + (r.line || '?') + ': ' + r.err
+          + (r.hint ? '\n💡 ' + r.hint : '');
+        embSt.textContent = '✗ خطأ';
+      }
+    } catch (e) {
+      embOut.textContent = 'خطأ: ' + e.message;
+      embSt.textContent = '✗ خطأ';
+    }
+  }, 20);
+}
+
+function embClear() {
+  embOut.classList.remove('on');
+  embOut.textContent = '';
+  embSt.textContent = 'جاهز';
+}
+
+// Ctrl+Enter
+embCode.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    embRun();
+  }
+});
+
+// عدّادات عند التحميل
+setTimeout(animateCounters, 400);
+</script>
+</body>
+</html>
