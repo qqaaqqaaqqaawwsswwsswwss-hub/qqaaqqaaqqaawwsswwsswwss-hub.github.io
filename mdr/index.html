@@ -506,11 +506,11 @@
   <p class="lead">كل رقم هنا مقروء من تشغيل فعلي — لا تقديرات.</p>
 
   <div class="stats">
-    <div class="stat"><div class="stat-num" data-count="128">0</div><div class="stat-lbl">اختباراً ناجحاً</div></div>
+    <div class="stat"><div class="stat-num" data-count="199">0</div><div class="stat-lbl">اختباراً ناجحاً</div></div>
     <div class="stat"><div class="stat-num" data-count="5">0</div><div class="stat-lbl">لغات مدمجة</div></div>
     <div class="stat"><div class="stat-num" data-count="230" data-suffix="×">0</div><div class="stat-lbl">تسريع VM</div></div>
     <div class="stat"><div class="stat-num" data-count="39">0</div><div class="stat-lbl">اختبار اختراق</div></div>
-    <div class="stat"><div class="stat-num" data-count="7">0</div><div class="stat-lbl">قدرات رئيسية</div></div>
+    <div class="stat"><div class="stat-num" data-count="8">0</div><div class="stat-lbl">قدرات رئيسية</div></div>
     <div class="stat"><div class="stat-num" data-count="26" data-suffix=" KB">0</div><div class="stat-lbl">حجم المشروع</div></div>
   </div>
 </section>
@@ -518,7 +518,7 @@
 <!-- ═══ القدرات ═══ -->
 <section class="section reveal">
   <span class="section-tag">القدرات</span>
-  <h2>سبع قدرات مُختبرة</h2>
+  <h2>ثماني قدرات مُختبرة</h2>
   <p class="lead">ليست وعوداً — كل واحدة لها اختبار آلي يثبتها أو يرفضها.</p>
 
   <div class="caps">
@@ -569,6 +569,14 @@
       <h4>match + include</h4>
       <p>مطابقة أنماط وتضمين ملفات متداخل، مع فحص آثار عبر الملفات.</p>
       <div class="mini-bar"><div class="mini-fill done" data-w="100" style="background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+    </div>
+
+    <div class="cap">
+      <div class="cap-ico">🔍</div>
+      <h4>نظام الأنواع <span style="font-size:11px;color:#22d3ee">جديد v5.0</span></h4>
+      <p>فاحص أنواع هيندلي-ميلنر يكتشف الأخطاء <b>قبل</b> التنفيذ: جمع رقم ونص، وسائط خاطئة، شروط غير منطقية.</p>
+      <div class="mini-bar"><div class="mini-fill work" data-w="70" style="background:linear-gradient(90deg,#0a84ff,#67e8f9)"></div></div>
+      <div style="font-size:11px;color:#6b89ad;margin-top:6px">70% — لا Generics بعد</div>
     </div>
   </div>
 </section>
@@ -642,16 +650,23 @@
       </div>
       <div class="rm-chips">
         <span class="chip">الإصدار الحالي</span>
-        <span class="chip g">128 اختباراً ✓</span>
+        <span class="chip g">199 اختباراً ✓</span>
       </div>
     </div>
 
     <div class="rm-item">
-      <div class="rm-dot todo">5</div>
-      <div class="rm-ver muted">v5.0 — مخطط</div>
+      <div class="rm-dot now">5</div>
+      <div class="rm-ver">v5.0 — جارٍ</div>
       <div class="rm-title">نظام الأنواع الساكن</div>
-      <div class="rm-desc">Static Typing، Generics، استدلال الأنواع — أهم أولوية بعد 4.1.</div>
-      <div class="rm-chips"><span class="chip w">لم يبدأ</span></div>
+      <div class="rm-desc">
+        ✅ فاحص هيندلي-ميلنر يعمل، 7 أنواع أخطاء تُكتشف قبل التنفيذ.
+        ✅ أدوات CLI (check / json / ast / tokens / types / fmt).
+        ⏳ Generics واستدلال متقدم — مؤجل.
+      </div>
+      <div class="rm-chips">
+        <span class="chip g">42 اختباراً ✓</span>
+        <span class="chip w">لا Generics</span>
+      </div>
     </div>
 
     <div class="rm-item">
@@ -694,7 +709,7 @@
     <div class="cap" style="text-align:right">
       <div class="cap-ico" style="background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.06));border-color:rgba(239,68,68,.22)">✕</div>
       <h4>ليست إنتاجية بعد</h4>
-      <p>تفتقر إلى نظام أنواع، memory safety، backend أصلي، وأدوات مطوّر. هذه مخططات 5.0+.</p>
+      <p>نظام الأنواع جزئي (بلا Generics)، والأمان الذاكري محدود، وبلا backend أصلي. هذه مخططات 5.1+.</p>
     </div>
   </div>
 </section>
